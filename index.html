@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bollywood Pictionary</title>
+<title>Bollywood Pictionary &amp; Quiz</title>
 <style>
   :root {
     --bg: #14061f;
@@ -268,18 +268,54 @@
   .ctrl:disabled { opacity: 0.35; cursor: default; }
   .ctrl.primary { background: var(--accent); color: #1a0a24; border-color: var(--accent); }
   .ctrl kbd { background: rgba(0, 0, 0, 0.25); border-color: transparent; color: inherit; }
+
+  /* ---------- Setup & scores ---------- */
+  .setup { flex: 1; display: flex; flex-direction: column; gap: 18px; justify-content: center; width: 100%; max-width: 760px; margin: 0 auto; }
+  .setup h2 { text-align: center; margin: 0; font-size: 2.2rem; color: var(--marigold); }
+  .panel { background: var(--card); border-radius: var(--radius); padding: 18px 22px; border: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .panel h3 { margin: 0; font-size: 1.15rem; }
+  .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .setup input, .section-time input {
+    font: inherit; color: var(--ink); background: var(--bg); border: 2px solid #4b2f6e; border-radius: 10px; padding: 8px 12px;
+  }
+  input[type="number"] { width: 7em; text-align: center; }
+  input.team-name { flex: 1; min-width: 0; }
+  .section-time { display: flex; gap: 12px; align-items: center; font-size: 1.3rem; font-weight: 700; flex-wrap: wrap; justify-content: center; }
+  .scoreboard { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .team { display: flex; align-items: center; gap: 10px; background: var(--bg-2); border: 2px solid #4b2f6e; border-radius: 16px; padding: 6px 12px; }
+  .team.active { border-color: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .team-label { font-weight: 700; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .team-score { font-size: 1.6rem; font-weight: 900; color: var(--marigold); min-width: 2ch; text-align: center; }
+  .adjust { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #4b2f6e; color: var(--muted); }
+  .standings { list-style: none; margin: 0; padding: 0; font-size: clamp(1.2rem, 2.6vw, 2rem); font-weight: 700; display: flex; flex-direction: column; gap: 8px; }
+  .card { min-height: 45vh; gap: 2vh; padding: 2.5vh 3vw; }
+  .meme-img { max-height: 27vh; }
+  .stage { gap: 1.5vh; }
+  .stage .ctrl { padding: 10px 18px; }
+  .stage .question { font-size: clamp(1.3rem, 2.4vw, 2.2rem); }
+  body { background-attachment: fixed; }
+
+  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; max-width: 1000px; width: 100%; margin: 0 auto; }
+  .game { background: var(--card); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .game h2 { margin: 0; color: var(--marigold); }
+  .game ul { list-style: none; margin: 0; padding: 0; line-height: 2; font-size: 1.15rem; flex: 1; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(100%, 60rem); }
+  .option { background: var(--bg); border: 2px solid #4b2f6e; border-radius: 16px; padding: 14px 18px; font-size: clamp(1.1rem, 2vw, 1.7rem); font-weight: 700; }
+  .option.right { background: #1b7f4b; border-color: #80ed99; }
+  .direct { color: var(--muted); font-size: clamp(1.1rem, 2vw, 1.6rem); border: 2px dashed #4b2f6e; border-radius: 16px; padding: 14px 24px; }
+  .quiz-answer .answer-main { font-size: clamp(1.8rem, 3.6vw, 3.2rem); }
+  .rounds { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  @media (max-width: 600px) { .options { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="app">
   <section class="home" id="home">
-    <h1 class="marquee">Bollywood Pictionary</h1>
-    <p class="tagline">Emoji movies &amp; songs, Insta memes &amp; star combos. Sirf dimaag.</p>
-    <div class="home-actions">
-      <button class="big-btn start-btn" id="start">🎬 Start the show</button>
-    </div>
+    <h1 class="marquee">Pictionary &amp; Quiz Night</h1>
+    <p class="tagline">Choose your game. Sirf dimaag.</p>
+    <div class="games" id="games"></div>
     <p class="keys-help">
-      <kbd>Space</kbd> reveal · <kbd>H</kbd> hint (+10s) · <kbd>P</kbd> pass to next team (10s) · <kbd>←</kbd> <kbd>→</kbd> move ·
+      <kbd>Space</kbd> reveal · <kbd>C</kbd> correct · <kbd>H</kbd> hint · <kbd>P</kbd> pass to next team · <kbd>←</kbd> <kbd>→</kbd> move ·
       <kbd>F</kbd> fullscreen · <kbd>Esc</kbd> home
     </p>
     <div class="test-panel" id="test-panel" hidden>
@@ -289,6 +325,23 @@
         <button class="big-btn demo-btn" id="demo">🧪 Demo only</button>
       </div>
     </div>
+  </section>
+
+  <section id="setup" hidden>
+    <form class="setup" id="setup-form">
+      <h2>⚙️ Game setup</h2>
+      <div class="panel">
+        <h3>👥 Teams</h3>
+        <label class="field">Number of teams <input type="number" id="team-count" min="2" max="8" required></label>
+        <div id="team-names" class="panel" style="padding:0"></div>
+      </div>
+      <div class="panel" id="timer-fields"><h3>⏱️ Seconds per question</h3></div>
+      <div class="panel" id="rule-fields"><h3>🏆 Hints, passing and points</h3></div>
+      <div class="home-actions">
+        <button type="button" class="ctrl" id="setup-back">← Back</button>
+        <button type="submit" class="big-btn">Start game 🎬</button>
+      </div>
+    </form>
   </section>
 
   <section class="stage" id="stage" hidden>
@@ -304,11 +357,14 @@
         <button class="chip-btn" id="home-btn">⌂ Home (Esc)</button>
       </span>
     </div>
+    <div class="scoreboard" id="scoreboard"></div>
     <div class="card" id="card"></div>
     <div class="controls">
       <button class="ctrl" id="prev-btn"><kbd>←</kbd> Prev</button>
       <button class="ctrl" id="hint-btn">💡 Hint <kbd>H</kbd></button>
       <button class="ctrl pass" id="pass-btn" hidden><span id="pass-btn-label">⏭ Next team · 10s</span> <kbd>P</kbd></button>
+      <button class="ctrl" id="correct-btn" hidden></button>
+      <button class="ctrl" id="bonus-btn" hidden></button>
       <button class="ctrl primary" id="reveal-btn">Reveal <kbd>Space</kbd></button>
       <button class="ctrl" id="next-btn">Next <kbd>→</kbd></button>
     </div>
@@ -473,7 +529,7 @@ const ROUNDS = [
 const DEMO = {
   icon: "🧪",
   title: "Demo: How It Works",
-  subtitle: "Three practice questions. 20 seconds each, a hint adds 10 seconds, then the next team gets 10 seconds.",
+  subtitle: "Three practice questions. No points, just learn the controls.",
   color: "#ffb703",
   endText: "That's the game! Press Esc and pick a round.",
   puzzles: [
@@ -512,11 +568,143 @@ const ACTION = {
   endText: "That's a wrap! Thanks for playing."
 };
 
-const MAIN_SECONDS = 20;
-const HINT_BONUS_SECONDS = 10;
-const PASS_SECONDS = 10;
+/*
+ * Quiz data: [question, choices or null, hint, answer]. When there are choices,
+ * the first one is correct (they are shuffled before being shown) and answer is omitted.
+ */
+const QUIZ = [
+  ["mythology", "🏹", "Mythology", "Ramayana, Mahabharata and the Puranas.", "#ff7b54", [
+    ["Who wrote down the Mahabharata as Ved Vyasa dictated it?", ["Lord Ganesha", "Lord Hanuman", "Narada", "Lord Kartikeya"], "He has the head of an elephant"],
+    ["What is the name of Arjuna's bow?", ["Gandiva", "Pinaka", "Sharanga", "Kodanda"], "It starts with G"],
+    ["Which brother of Ravana slept for months at a time?", ["Kumbhakarna", "Vibhishana", "Meghnad", "Khara"], "His name is now used for anyone who oversleeps"],
+    ["Which herb did Hanuman go to fetch to revive Lakshmana?", ["Sanjeevani", "Tulsi", "Brahmi", "Ashwagandha"], "It means ‘life-giving’"],
+    ["Who was Lord Krishna's foster mother?", ["Yashoda", "Devaki", "Rohini", "Kunti"], "She lived in Gokul"],
+    ["What did Eklavya give Dronacharya as guru dakshina?", ["His right thumb", "His bow", "His earrings", "His armour"], "An archer needs it to shoot"],
+    ["How many days did the Kurukshetra war last?", ["18", "14", "21", "40"], "The Gita has the same number of chapters"],
+    ["Which is the vahana (vehicle) of Goddess Saraswati?", ["Swan", "Lion", "Owl", "Mouse"], "A white water bird"],
+    ["Who was Abhimanyu's mother?", ["Subhadra", "Draupadi", "Uttara", "Chitrangada"], "She was Krishna's sister"],
+    ["What is the bridge to Lanka built by the vanara army called?", null, "It carries the name of the prince they served", "Ram Setu"],
+    ["Who was Lord Rama's mother?", null, "King Dasharatha's eldest queen", "Kausalya"],
+    ["Name all five Pandavas.", null, "Three were Kunti's sons and two were Madri's", "Yudhishthira, Bhima, Arjuna, Nakula and Sahadeva"],
+    ["Which mountain was the churning rod during the Samudra Manthan?", null, "It starts with M, and it is not Meru", "Mount Mandara"],
+    ["To whom did Karna give away his armour and earrings?", null, "The king of the devas, in disguise", "Indra"],
+    ["Which sage composed the original Sanskrit Ramayana?", null, "He is called the Adi Kavi, the first poet", "Valmiki"]
+  ]],
+  ["religion", "🛕", "Religion", "India's faiths, places of worship and traditions.", "#80ed99", [
+    ["In which city is the Golden Temple?", ["Amritsar", "Patiala", "Ludhiana", "Anandpur Sahib"], "It is near the Wagah border"],
+    ["Who was the founder of Sikhism?", ["Guru Nanak Dev Ji", "Guru Gobind Singh Ji", "Guru Arjan Dev Ji", "Guru Tegh Bahadur Ji"], "The first of the ten Gurus"],
+    ["Where did Gautama Buddha attain enlightenment?", ["Bodh Gaya", "Sarnath", "Lumbini", "Kushinagar"], "It is in Bihar"],
+    ["Who was the 24th Tirthankara of Jainism?", ["Mahavira", "Rishabhanatha", "Parshvanatha", "Neminatha"], "His name means ‘great hero’"],
+    ["The Ajmer Sharif Dargah is the shrine of which Sufi saint?", ["Khwaja Moinuddin Chishti", "Nizamuddin Auliya", "Salim Chishti", "Haji Ali"], "He is also called Gharib Nawaz"],
+    ["In which state is the Velankanni shrine of Our Lady of Good Health?", ["Tamil Nadu", "Goa", "Kerala", "Karnataka"], "Its capital is Chennai"],
+    ["What is a Parsi place of worship called?", ["Fire Temple (Agiary)", "Synagogue", "Gurdwara", "Derasar"], "A flame is kept burning there"],
+    ["Which of the Char Dham is in the east of India?", ["Puri", "Badrinath", "Dwarka", "Rameswaram"], "Famous for its Rath Yatra"],
+    ["Where did the Buddha give his first sermon?", ["Sarnath", "Bodh Gaya", "Rajgir", "Vaishali"], "It is near Varanasi"],
+    ["What is the holy scripture of the Sikhs called?", null, "It is honoured as the living Guru", "Guru Granth Sahib"],
+    ["Which festival marks the end of the month of Ramzan?", null, "Sewaiyan are a favourite that day", "Eid al-Fitr"],
+    ["Whose remains are kept at the Basilica of Bom Jesus in Goa?", null, "A missionary; many colleges are named after him", "St. Francis Xavier"],
+    ["What is the free community kitchen of a gurdwara called?", null, "Starts with L", "Langar"],
+    ["Name the four cities that host the Kumbh Mela.", null, "They are in UP, Uttarakhand, MP and Maharashtra", "Prayagraj, Haridwar, Ujjain and Nashik"],
+    ["How many Jyotirlingas of Lord Shiva are there?", null, "Same as the months in a year", "12"]
+  ]],
+  ["sports", "🏏", "Sports", "Indian champions, records and games.", "#4cc9f0", [
+    ["Who captained India to the 1983 Cricket World Cup?", ["Kapil Dev", "Sunil Gavaskar", "Mohinder Amarnath", "Dilip Vengsarkar"], "A famous all-rounder from Haryana"],
+    ["Neeraj Chopra is a champion in which event?", ["Javelin throw", "Shot put", "Discus throw", "Hammer throw"], "He throws something like a spear"],
+    ["National Sports Day marks whose birth anniversary?", ["Major Dhyan Chand", "Milkha Singh", "K. D. Jadhav", "Kapil Dev"], "The wizard of hockey"],
+    ["P. V. Sindhu is famous for which sport?", ["Badminton", "Tennis", "Table tennis", "Squash"], "It uses a shuttlecock"],
+    ["Who became India's first chess Grandmaster?", ["Viswanathan Anand", "Pentala Harikrishna", "Koneru Humpy", "Dibyendu Barua"], "A five-time world champion"],
+    ["Who was the first Indian woman to win an Olympic medal?", ["Karnam Malleswari", "Mary Kom", "P. T. Usha", "Saina Nehwal"], "A weightlifter, at Sydney 2000"],
+    ["Who hit the winning six in the 2011 Cricket World Cup final?", ["M. S. Dhoni", "Yuvraj Singh", "Gautam Gambhir", "Virat Kohli"], "The captain himself"],
+    ["The Ranji Trophy is played in which sport?", ["Cricket", "Hockey", "Football", "Kabaddi"], "It uses a bat"],
+    ["Who was nicknamed the ‘Payyoli Express’?", ["P. T. Usha", "Anju Bobby George", "Hima Das", "Shiny Wilson"], "A sprint legend from Kerala"],
+    ["Who won India's first individual Olympic gold medal?", null, "A shooter, at Beijing 2008", "Abhinav Bindra"],
+    ["How many players from one kabaddi team are on the court at the start?", null, "More than five, fewer than nine", "7"],
+    ["In 2024, who became the youngest undisputed World Chess Champion?", null, "A teenager from Chennai", "D. Gukesh"],
+    ["Who won independent India's first individual Olympic medal, in 1952?", null, "A wrestler from Maharashtra", "K. D. Jadhav"],
+    ["The Santosh Trophy is associated with which sport?", null, "Played with the feet", "Football"],
+    ["How many international centuries did Sachin Tendulkar score?", null, "A very round number", "100"]
+  ]],
+  ["politics", "🏛️", "Politics", "The Constitution, Parliament and Indian history.", "#f4d35e", [
+    ["Who was the first Prime Minister of India?", ["Jawaharlal Nehru", "Sardar Patel", "Rajendra Prasad", "B. R. Ambedkar"], "Children's Day is on his birthday"],
+    ["Who was the first President of India?", ["Dr. Rajendra Prasad", "Dr. S. Radhakrishnan", "Jawaharlal Nehru", "Dr. Zakir Husain"], "He also presided over the Constituent Assembly"],
+    ["Who chaired the Drafting Committee of the Constitution?", ["Dr. B. R. Ambedkar", "Dr. Rajendra Prasad", "Jawaharlal Nehru", "Sardar Patel"], "Popularly called Babasaheb"],
+    ["What is the minimum voting age in India?", ["18", "16", "21", "25"], "The age you legally become an adult"],
+    ["When did the Constitution of India come into force?", ["26 January 1950", "15 August 1947", "26 November 1949", "2 October 1950"], "We celebrate it with a parade"],
+    ["How many Lok Sabha constituencies voted in the 2024 general election?", ["543", "500", "550", "600"], "Between 540 and 550"],
+    ["What is the upper house of India's Parliament called?", ["Rajya Sabha", "Lok Sabha", "Vidhan Sabha", "Vidhan Parishad"], "The Council of States"],
+    ["Who is the ex officio Chairman of the Rajya Sabha?", ["Vice-President", "President", "Prime Minister", "Lok Sabha Speaker"], "The second-highest constitutional office"],
+    ["On a voting machine, what does NOTA stand for?", ["None of the Above", "No Other Than Allowed", "National Option to Abstain", "Not on the Agenda"], "Used when you like no candidate"],
+    ["Who was India's first woman Prime Minister?", null, "Nehru's daughter", "Indira Gandhi"],
+    ["Who is known as the ‘Iron Man of India’?", null, "The Statue of Unity honours him", "Sardar Vallabhbhai Patel"],
+    ["What is the minimum age to contest a Lok Sabha election?", null, "A silver jubilee number", "25"],
+    ["Who was the first woman President of India?", null, "She took office in 2007", "Pratibha Patil"],
+    ["Which constitutional amendment lowered the voting age from 21 to 18?", null, "A number in the early sixties", "61st Amendment"],
+    ["Who gave the slogan ‘Jai Jawan Jai Kisan’?", null, "India's second Prime Minister", "Lal Bahadur Shastri"]
+  ]],
+  ["cinema", "🎥", "Bollywood", "Stars, classics and film history.", "#ff8fab", [
+    ["Gabbar Singh is the villain of which film?", ["Sholay", "Deewaar", "Don", "Zanjeer"], "Jai and Veeru"],
+    ["Who played Mogambo in Mr. India?", ["Amrish Puri", "Amjad Khan", "Prem Chopra", "Pran"], "He also played Simran's father in DDLJ"],
+    ["Which actor is often called ‘King Khan’?", ["Shah Rukh Khan", "Salman Khan", "Aamir Khan", "Saif Ali Khan"], "He lives in Mannat"],
+    ["Which was India's first full-length feature film?", ["Raja Harishchandra", "Alam Ara", "Mother India", "Kisan Kanya"], "A silent film by Dadasaheb Phalke"],
+    ["Which was India's first talkie (film with sound)?", ["Alam Ara", "Raja Harishchandra", "Achhut Kanya", "Devdas"], "Released in 1931"],
+    ["Which singer is Lata Mangeshkar's sister?", ["Asha Bhosle", "Usha Uthup", "Kavita Krishnamurthy", "Alka Yagnik"], "She sang ‘Dum Maro Dum’"],
+    ["Who won two Oscars for the music of Slumdog Millionaire?", ["A. R. Rahman", "Pritam", "Shankar Mahadevan", "Anu Malik"], "The Mozart of Madras"],
+    ["What is Aamir Khan's character called in 3 Idiots?", ["Rancho", "Raju", "Farhan", "Chatur"], "Short for Ranchhoddas"],
+    ["Which actress is known as the ‘Dream Girl’?", ["Hema Malini", "Rekha", "Madhubala", "Sridevi"], "She played Basanti"],
+    ["Which actor is popularly called ‘Big B’?", null, "Host of Kaun Banega Crorepati", "Amitabh Bachchan"],
+    ["Who directed Sholay?", null, "His surname is Sippy", "Ramesh Sippy"],
+    ["What is India's highest award in cinema?", null, "Named after the father of Indian cinema", "Dadasaheb Phalke Award"],
+    ["In which film does Anil Kapoor become Chief Minister for a day?", null, "A one-word title meaning ‘hero’", "Nayak"],
+    ["Who played Anarkali in Mughal-e-Azam?", null, "Her name starts with ‘Madhu’", "Madhubala"],
+    ["What is the name of the village in Lagaan?", null, "Starts with Ch", "Champaner"]
+  ]]
+];
 
-const state = { deck: [], index: 0, hintShown: false, revealed: false, timer: null, show: null };
+for (const [id, icon, title, subtitle, color, questions] of QUIZ) {
+  ROUNDS.push({
+    id, icon, title, subtitle, color, game: "quiz",
+    question: "",
+    puzzles: questions.map(([question, options, hint, answer]) => ({
+      clueType: "quiz", question, options, hint, answer: options ? options[0] : answer
+    }))
+  });
+}
+
+const GAMES = {
+  pic: { icon: "🎬", title: "Bollywood Pictionary", button: "Play Pictionary" },
+  quiz: { icon: "🧠", title: "Quiz", button: "Play Quiz" }
+};
+const gameRounds = (game) => ROUNDS.filter((round) => (round.game || "pic") === game);
+
+/* Defaults; the host changes these on the setup screen. */
+const settings = {
+  teams: ["Team 1", "Team 2"],
+  times: Object.fromEntries(ROUNDS.map((round) => [round.id, round.game === "quiz" ? 30 : 20])),
+  hint: 10,
+  pass: 10,
+  points: 10,
+  steal: 5,
+  bonus: 5,
+  optionPoints: 5
+};
+const SETTINGS_KEY = "bollywood-pictionary-settings";
+try {
+  const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+  if (saved) Object.assign(settings, saved, { times: { ...settings.times, ...saved.times } });
+} catch (err) {
+  console.warn("Saved settings unavailable:", err);
+}
+
+const RULE_FIELDS = [
+  ["hint", "Extra seconds for a hint", 0],
+  ["pass", "Seconds for the next team (pass)", 3],
+  ["points", "Points for a correct answer", 0],
+  ["optionPoints", "Points for a quiz question with options", 0],
+  ["steal", "Points for stealing after a pass", 0],
+  ["bonus", "Bonus points for naming the film", 0]
+];
+
+const state = { deck: [], index: 0, hintShown: false, revealed: false, timer: null, show: null, shows: {}, game: "pic" };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, className, text) {
@@ -556,7 +744,7 @@ function roundDeck(rounds) {
 
 /* Show = rules → demo → "Lights, Camera… Action!" → sections board, where the host picks each question. */
 function showDeck() {
-  const demo = demoDeck().filter((slide) => slide.kind !== "end");
+  const demo = state.game === "pic" ? demoDeck().filter((slide) => slide.kind !== "end") : [];
   return [
     { kind: "rules", round: RULES },
     ...demo,
@@ -581,7 +769,7 @@ function pickSection(round) {
   const { order, played } = state.show;
   if (played.has(round.id)) return;
   const puzzles = order.get(round.id);
-  const heading = `Section ${played.size + 1} of ${ROUNDS.length}`;
+  const heading = `Section ${played.size + 1} of ${gameRounds(state.game).length}`;
   const slides = puzzles.map((puzzle, i) => ({
     kind: "puzzle",
     round,
@@ -627,6 +815,28 @@ function renderHome() {
     tile.addEventListener("click", () => startGame(roundDeck([round])));
     grid.append(tile);
   });
+  renderGames();
+}
+
+function renderGames() {
+  $("games").replaceChildren(...Object.entries(GAMES).map(([id, game]) => {
+    const card = el("div", "game");
+    const list = el("ul");
+    gameRounds(id).forEach((round) => list.append(el("li", "", `${round.icon} ${round.title}`)));
+    const resume = canResume(state.shows[id]);
+    const play = el("button", "big-btn", resume ? "▶ Resume" : `${game.icon} ${game.button}`);
+    play.id = `play-${id}`;
+    play.addEventListener("click", () => startShow(id));
+    card.append(el("h2", "", `${game.icon} ${game.title}`), list, play);
+    if (resume) {
+      const fresh = el("button", "ctrl", "🔄 New game");
+      fresh.addEventListener("click", () => {
+        if (confirm(`Start a new ${game.title} game? Its scores will be lost.`)) openSetup(id);
+      });
+      card.append(fresh);
+    }
+    return card;
+  }));
 }
 
 function startGame(deck, index = 0) {
@@ -636,23 +846,41 @@ function startGame(deck, index = 0) {
   enterSlide(index);
 }
 
-function canResume() {
-  const show = state.show;
+function canResume(show) {
   return Boolean(show) && show.deck[show.index].kind !== "end";
 }
 
-function startShow() {
-  if (!canResume()) {
-    const order = new Map(ROUNDS.map((round) => [round.id, shuffled(round.puzzles)]));
-    state.show = { deck: showDeck(), index: 0, order, played: new Set() };
-  }
+/* Alternates blocks of option and direct questions, one block per team size, so turns stay fair. */
+function arrange(puzzles, teams) {
+  if (puzzles[0].clueType !== "quiz") return shuffled(puzzles);
+  puzzles.forEach((puzzle) => puzzle.options && (puzzle.choices = shuffled(puzzle.options)));
+  const withOptions = shuffled(puzzles.filter((puzzle) => puzzle.options));
+  const direct = shuffled(puzzles.filter((puzzle) => !puzzle.options));
+  const result = [];
+  while (withOptions.length || direct.length) result.push(...withOptions.splice(0, teams), ...direct.splice(0, teams));
+  return result;
+}
+
+function newShow() {
+  const teams = settings.teams.slice();
+  const order = new Map(gameRounds(state.game).map((round) => [round.id, arrange(round.puzzles, teams.length)]));
+  state.show = { game: state.game, teams, deck: showDeck(), index: 0, order, played: new Set(), scores: teams.map(() => 0), records: new Map() };
+  state.shows[state.game] = state.show;
+  $("setup").hidden = true;
+  startGame(state.show.deck, 0);
+}
+
+function startShow(game) {
+  if (!canResume(state.shows[game])) return openSetup(game);
+  state.game = game;
+  state.show = state.shows[game];
   startGame(state.show.deck, state.show.index);
 }
 
 function goHome() {
   stopTimer();
   if (state.show && state.deck === state.show.deck) state.show.index = state.index;
-  $("start").textContent = canResume() ? "▶ Resume the show" : "🎬 Start the show";
+  renderGames();
   $("stage").hidden = true;
   $("home").hidden = false;
 }
@@ -668,7 +896,11 @@ function enterSlide(index) {
   state.revealed = false;
   state.timer = null;
   if (state.deck[index].kind === "sections") state.deck.length = index + 1;
-  if (state.deck[index].kind === "puzzle") startTimer(MAIN_SECONDS, "main");
+  const slide = state.deck[index];
+  if (slide.kind === "puzzle") {
+    assignTurn(slide);
+    startTimer(settings.times[slide.round.id], "main");
+  }
   renderSlide();
 }
 
@@ -799,7 +1031,19 @@ function renderActors(list) {
 function renderClue(puzzle) {
   if (puzzle.clueType === "actors") return renderActors(puzzle.clue);
   if (puzzle.clueType === "meme") return renderMeme(puzzle);
+  if (puzzle.clueType === "quiz") return renderQuiz(puzzle);
   return el("div", "clue-emoji", puzzle.clue);
+}
+
+function renderQuiz(puzzle) {
+  if (!puzzle.options) return el("div", "direct", "🎤 No options. Answer directly!");
+  puzzle.choices = puzzle.choices || shuffled(puzzle.options);
+  const grid = el("div", "options");
+  puzzle.choices.forEach((choice, i) => {
+    const right = state.revealed && choice === puzzle.answer;
+    grid.append(el("div", right ? "option right" : "option", `${"ABCD"[i]}. ${choice}`));
+  });
+  return grid;
 }
 
 function renderTimesUp(card) {
@@ -807,7 +1051,7 @@ function renderTimesUp(card) {
   box.append(
     el("div", "times-up-icon", "⏰"),
     el("h2", "times-up-title", "Time's up!"),
-    el("p", "times-up-sub", `P: next team gets ${PASS_SECONDS} seconds  ·  Space: reveal the answer`)
+    el("p", "times-up-sub", `P: next team gets ${settings.pass} seconds  ·  Space: reveal the answer`)
   );
   card.append(box);
 }
@@ -818,7 +1062,7 @@ function renderPuzzle(card, slide) {
   card.append(el("h2", "question", puzzle.question || round.question), renderClue(puzzle));
   if (state.hintShown && puzzle.hint) card.append(el("div", "hint", `💡 ${puzzle.hint}`));
   if (state.revealed) {
-    const answer = el("div", "answer");
+    const answer = el("div", puzzle.clueType === "quiz" ? "answer quiz-answer" : "answer");
     answer.append(el("div", "answer-main", puzzle.answer));
     if (puzzle.fact) answer.append(el("p", "answer-fact", puzzle.fact));
     card.append(answer);
@@ -832,15 +1076,34 @@ function renderTitle(card, slide) {
   card.append(el("div", "round-icon", slide.round.icon));
   if (heading) card.append(el("p", "round-sub", heading));
   card.append(el("h2", "round-name", slide.round.title), el("p", "round-sub", slide.round.subtitle));
+  if (ROUNDS.includes(slide.round)) card.append(sectionTimeField(slide.round));
+}
+
+function sectionTimeField(round) {
+  const label = el("label", "section-time", "⏱️ Seconds per question");
+  const input = el("input");
+  Object.assign(input, { type: "number", min: 5, max: 600, value: settings.times[round.id] });
+  input.addEventListener("input", () => {
+    if (!input.checkValidity() || !input.value) return;
+    settings.times[round.id] = Number(input.value);
+    saveSettings();
+  });
+  input.addEventListener("change", () => (input.value = settings.times[round.id]));
+  label.append(input);
+  return label;
 }
 
 function ruleLines() {
+  const rounds = gameRounds(state.game);
+  const quiz = state.game === "quiz";
   return [
     ["🎯", "The host picks a section and plays all its questions, then picks the next one. Teams take turns."],
-    ["⏱️", `You get ${MAIN_SECONDS} seconds to answer.`],
-    ["💡", `Stuck? Ask for a hint once and get ${HINT_BONUS_SECONDS} more seconds. No hints for memes.`],
-    ["⏭️", `Time's up? The next team gets ${PASS_SECONDS} seconds to steal it.`],
-    ["🎬", "Songs and memes: bonus for naming the film."],
+    ["⏱️", rounds.map((round) => `${round.icon} ${settings.times[round.id]}s`).join("  ·  ") + " to answer."],
+    ["💡", `Stuck? Ask for a hint once and get ${settings.hint} more seconds. ${quiz ? "" : "No hints for memes."}`],
+    ["⏭️", `Time's up? The next team gets ${settings.pass} seconds to steal it for ${settings.steal} points.`],
+    quiz
+      ? ["🧠", `Some questions have 4 options (${settings.optionPoints} points), others need a direct answer (${settings.points} points).`]
+      : ["🎬", `Correct answer: ${settings.points} points. Songs and memes: ${settings.bonus} bonus for naming the film.`],
     ["📵", "No phones, no Googling. The host's decision is final."]
   ];
 }
@@ -858,7 +1121,7 @@ function renderRules(card) {
 
 function sectionTile(round) {
   const played = state.show.played.has(round.id);
-  const hints = round.puzzles.some((puzzle) => puzzle.hint) ? "💡 Hint available (+10s)" : "No hints";
+  const hints = round.puzzles.some((puzzle) => puzzle.hint) ? `💡 Hint available (+${settings.hint}s)` : "No hints";
   const count = played ? "✅ Played" : `${round.puzzles.length} questions`;
   const tile = roundTile(round, round.title, [["sub", hints], ["count", count]]);
   tile.disabled = played;
@@ -869,7 +1132,7 @@ function sectionTile(round) {
 function renderSections(card) {
   card.classList.add("title-card");
   const grid = el("div", "rounds");
-  ROUNDS.forEach((round) => grid.append(sectionTile(round)));
+  gameRounds(state.game).forEach((round) => grid.append(sectionTile(round)));
   const end = el("button", "big-btn", "🎉 End the show");
   end.addEventListener("click", endShow);
   card.append(el("h2", "round-name", `${SECTIONS.icon} ${SECTIONS.title}`), grid, end);
@@ -882,6 +1145,185 @@ function renderEnd(card, slide) {
     el("h2", "round-name", "Picture abhi baaki hai…"),
     el("p", "round-sub", slide.round.endText || "That's the end of this round. Press Esc for more rounds.")
   );
+  if (slide.round === ACTION && inShow()) card.append(standings());
+}
+
+function standings() {
+  const { scores } = state.show;
+  const best = Math.max(...scores);
+  const list = el("ol", "standings");
+  state.show.teams
+    .map((name, i) => ({ name, score: scores[i] }))
+    .sort((a, b) => b.score - a.score)
+    .forEach(({ name, score }) => list.append(el("li", "", `${score === best ? "🏆 " : ""}${name}: ${score}`)));
+  return list;
+}
+
+/* ---------- Turns and scores ---------- */
+function inShow() {
+  return Boolean(state.show) && state.deck === state.show.deck;
+}
+
+/* Only real section questions in the show are scored (not demo or test mode). */
+function isScored(slide) {
+  return inShow() && slide.kind === "puzzle" && Boolean(slide.section);
+}
+
+/* Each question keeps its team and awards, even if the host goes back to it. */
+function assignTurn(slide) {
+  if (!isScored(slide)) return;
+  const { records } = state.show;
+  if (!records.has(slide.puzzle)) {
+    records.set(slide.puzzle, { turn: records.size % state.show.teams.length, passed: false, correct: null, bonus: null });
+  }
+}
+
+function currentRecord() {
+  const slide = currentSlide();
+  return isScored(slide) ? state.show.records.get(slide.puzzle) : null;
+}
+
+function answeringTeam(record) {
+  return (record.turn + (record.passed ? 1 : 0)) % state.show.teams.length;
+}
+
+function award(kind, points) {
+  const record = currentRecord();
+  if (!record) return;
+  const { scores } = state.show;
+  if (record[kind]) {
+    scores[record[kind].team] -= record[kind].points;
+    record[kind] = null;
+  } else {
+    const team = record.correct ? record.correct.team : answeringTeam(record);
+    record[kind] = { team, points };
+    scores[team] += points;
+  }
+}
+
+function worth(slide, record) {
+  const value = slide.puzzle.options ? settings.optionPoints : settings.points;
+  return record.passed ? Math.min(settings.steal, value) : value;
+}
+
+function markCorrect() {
+  const record = currentRecord();
+  if (!record) return;
+  award("correct", worth(currentSlide(), record));
+  if (record.correct && !state.revealed) {
+    stopTimer();
+    state.revealed = true;
+  }
+  renderSlide();
+}
+
+function hasBonus(slide) {
+  return ["songs", "memes"].includes(slide.round.id);
+}
+
+function markBonus() {
+  if (!currentRecord() || !hasBonus(currentSlide())) return;
+  award("bonus", settings.bonus);
+  renderSlide();
+}
+
+function renderScores() {
+  const board = $("scoreboard");
+  board.replaceChildren();
+  board.hidden = !inShow();
+  if (board.hidden) return;
+  const record = currentRecord();
+  state.show.teams.forEach((name, i) => {
+    const team = el("div", record && answeringTeam(record) === i ? "team active" : "team");
+    const button = (text, step) => {
+      const node = el("button", "adjust", text);
+      node.setAttribute("aria-label", `${step > 0 ? "Add to" : "Subtract from"} ${name}`);
+      node.addEventListener("click", () => {
+        state.show.scores[i] += step;
+        renderSlide();
+      });
+      return node;
+    };
+    team.append(el("span", "team-label", name), button("−", -5), el("span", "team-score", state.show.scores[i]), button("+", 5));
+    board.append(team);
+  });
+}
+
+function updateScoreButtons(slide) {
+  const record = currentRecord();
+  const correct = $("correct-btn");
+  const bonus = $("bonus-btn");
+  correct.hidden = !record;
+  bonus.hidden = !record || !hasBonus(slide);
+  if (!record) return;
+  const name = state.show.teams[record.correct ? record.correct.team : answeringTeam(record)];
+  correct.textContent = record.correct
+    ? `↩ Undo ${name} +${record.correct.points}`
+    : `✅ ${name} correct +${worth(slide, record)} (C)`;
+  bonus.textContent = record.bonus ? "↩ Undo film bonus" : `🎬 Film bonus +${settings.bonus} (B)`;
+}
+
+/* ---------- Setup screen ---------- */
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (err) {
+    console.warn("Could not save settings:", err);
+  }
+}
+
+function numberField(id, text, value, min) {
+  const label = el("label", "field", text);
+  const input = el("input");
+  Object.assign(input, { type: "number", id, min, max: 600, value, required: true });
+  label.append(input);
+  return label;
+}
+
+function renderTeamNames() {
+  const box = $("team-names");
+  const typed = [...box.querySelectorAll("input")].map((input) => input.value);
+  const count = Math.min(8, Math.max(2, Math.floor(Number($("team-count").value)) || 2));
+  box.replaceChildren();
+  for (let i = 0; i < count; i++) {
+    const input = el("input", "team-name");
+    input.value = typed[i] ?? settings.teams[i] ?? `Team ${i + 1}`;
+    input.maxLength = 24;
+    input.setAttribute("aria-label", `Name of team ${i + 1}`);
+    box.append(input);
+  }
+}
+
+function openSetup(game) {
+  state.game = game;
+  $("setup-form").querySelector("h2").textContent = `⚙️ ${GAMES[game].title} setup`;
+  $("team-count").value = settings.teams.length;
+  $("team-names").replaceChildren();
+  renderTeamNames();
+  const timers = $("timer-fields");
+  timers.querySelectorAll("label").forEach((node) => node.remove());
+  gameRounds(game).forEach((round) => timers.append(numberField(`time-${round.id}`, `${round.icon} ${round.title}`, settings.times[round.id], 5)));
+  const rules = $("rule-fields");
+  rules.querySelectorAll("label").forEach((node) => node.remove());
+  const unused = game === "quiz" ? "bonus" : "optionPoints";
+  RULE_FIELDS.filter(([key]) => key !== unused).forEach(([key, text, min]) => rules.append(numberField(`rule-${key}`, text, settings[key], min)));
+  $("home").hidden = true;
+  $("setup").hidden = false;
+}
+
+function submitSetup(event) {
+  event.preventDefault();
+  renderTeamNames();
+  settings.teams = [...$("team-names").querySelectorAll("input")].map((input, i) => input.value.trim() || `Team ${i + 1}`);
+  gameRounds(state.game).forEach((round) => (settings.times[round.id] = Number($(`time-${round.id}`).value)));
+  RULE_FIELDS.forEach(([key]) => $(`rule-${key}`) && (settings[key] = Number($(`rule-${key}`).value)));
+  saveSettings();
+  newShow();
+}
+
+function closeSetup() {
+  $("setup").hidden = true;
+  $("home").hidden = false;
 }
 
 function updateChrome(slide) {
@@ -895,8 +1337,10 @@ function updateChrome(slide) {
   $("hint-btn").disabled = !isPuzzle || !slide.puzzle.hint || state.hintShown || state.revealed || !inMainTurn;
   $("reveal-btn").disabled = !isPuzzle || state.revealed;
   $("pass-btn").hidden = !isTimeUp() || state.timer.phase !== "main";
-  $("pass-btn-label").textContent = `⏭ Next team · ${PASS_SECONDS}s`;
+  $("pass-btn-label").textContent = `⏭ Next team · ${settings.pass}s`;
   updateTimerDisplay();
+  updateScoreButtons(slide);
+  renderScores();
 }
 
 function renderSlide() {
@@ -934,13 +1378,15 @@ function move(step) {
 function showHint() {
   if ($("hint-btn").disabled) return;
   state.hintShown = true;
-  state.timer.endsAt += HINT_BONUS_SECONDS * 1000;
+  state.timer.endsAt += settings.hint * 1000;
   renderSlide();
 }
 
 function passToNextTeam() {
   if (!isTimeUp() || state.timer.phase !== "main") return;
-  startTimer(PASS_SECONDS, "pass");
+  const record = currentRecord();
+  if (record) record.passed = true;
+  startTimer(settings.pass, "pass");
   renderSlide();
 }
 
@@ -968,14 +1414,19 @@ const KEY_ACTIONS = {
   P: passToNextTeam,
   f: toggleFullscreen,
   F: toggleFullscreen,
+  c: markCorrect,
+  C: markCorrect,
+  b: markBonus,
+  B: markBonus,
   Escape: goHome
 };
 
 window.addEventListener("resize", fitEmojiClue);
 
 document.addEventListener("keydown", (event) => {
+  if (event.target.matches("input") || event.ctrlKey || event.metaKey || event.altKey) return;
   if ($("stage").hidden) {
-    if (event.key === "t" || event.key === "T") toggleTestPanel();
+    if ($("setup").hidden && (event.key === "t" || event.key === "T")) toggleTestPanel();
     return;
   }
   const action = KEY_ACTIONS[event.key];
@@ -985,7 +1436,14 @@ document.addEventListener("keydown", (event) => {
 });
 
 $("demo").addEventListener("click", () => startGame(demoDeck()));
-$("start").addEventListener("click", startShow);
+$("team-count").addEventListener("input", () => $("team-count").value >= 2 && renderTeamNames());
+$("setup-form").addEventListener("submit", submitSetup);
+$("setup-back").addEventListener("click", closeSetup);
+$("correct-btn").addEventListener("click", markCorrect);
+$("bonus-btn").addEventListener("click", markBonus);
+window.addEventListener("beforeunload", (event) => {
+  if (Object.values(state.shows).some(canResume)) event.preventDefault();
+});
 $("prev-btn").addEventListener("click", () => move(-1));
 $("next-btn").addEventListener("click", () => move(1));
 $("hint-btn").addEventListener("click", showHint);
