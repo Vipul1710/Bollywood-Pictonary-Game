@@ -1,0 +1,15 @@
+Bollywood Pictionary - host guide
+
+Open "Bollywood Pictionary.html" in Chrome (double-click). Works offline. Put it on the TV/projector.
+Keep this file to yourself - it contains all the answers.
+
+Flow: Start the show -> House Rules -> 3 demo questions -> Lights, Camera... Action! -> Pick a section.
+Ask the room which section to play, click it, and play all its questions. After the last one you
+return to the section page and that section shows as Played. Pick the next. "End the show" finishes.
+
+Sections: Emoji -> Movie (15), Emoji -> Song (15), Name That Meme (20), Actor Combo -> Movie (15).
+Timer: 20 s per question. Hint adds 10 s (not for memes). Time's up -> P gives the next team 10 s,
+once; if they miss, the answer shows.
+
+Keys: Space reveal / next   H hint   P pass   Left/Right move   F fullscreen   Esc home (then Resume)
+Reload the page for a fresh shuffle.
