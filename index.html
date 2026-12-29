@@ -306,6 +306,7 @@
   .quiz-answer .answer-main { font-size: clamp(1.8rem, 3.6vw, 3.2rem); }
   .rounds { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
   @media (max-width: 600px) { .options { grid-template-columns: 1fr; } }
+  .match { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; font-size: 1.3rem; }
 </style>
 </head>
 <body>
@@ -332,6 +333,7 @@
       <h2>⚙️ Game setup</h2>
       <div class="panel">
         <h3>👥 Teams</h3>
+        <p id="team-note" class="test-title" hidden>Teams and scores carry over. To change teams, reset from the home screen.</p>
         <label class="field">Number of teams <input type="number" id="team-count" min="2" max="8" required></label>
         <div id="team-names" class="panel" style="padding:0"></div>
       </div>
@@ -684,6 +686,7 @@ const settings = {
   pass: 10,
   points: 10,
   steal: 5,
+  quizSteal: 3,
   bonus: 5,
   optionPoints: 5
 };
@@ -701,10 +704,11 @@ const RULE_FIELDS = [
   ["points", "Points for a correct answer", 0],
   ["optionPoints", "Points for a quiz question with options", 0],
   ["steal", "Points for stealing after a pass", 0],
+  ["quizSteal", "Points for stealing after a pass", 0],
   ["bonus", "Bonus points for naming the film", 0]
 ];
 
-const state = { deck: [], index: 0, hintShown: false, revealed: false, timer: null, show: null, shows: {}, game: "pic" };
+const state = { deck: [], index: 0, hintShown: false, revealed: false, timer: null, show: null, shows: {}, game: "pic", match: null };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, className, text) {
@@ -818,8 +822,25 @@ function renderHome() {
   renderGames();
 }
 
+function matchPanel() {
+  const panel = el("div", "match");
+  const { teams, scores } = state.match;
+  panel.append(el("strong", "", `🏆 ${teams.map((name, i) => `${name}: ${scores[i]}`).join("  ·  ")}`));
+  const reset = el("button", "ctrl", "♻️ Reset scores and teams");
+  reset.addEventListener("click", () => {
+    if (!confirm("Reset all scores and teams for both games?")) return;
+    state.match = null;
+    state.show = null;
+    state.shows = {};
+    state.deck = [];
+    renderGames();
+  });
+  panel.append(reset);
+  return panel;
+}
+
 function renderGames() {
-  $("games").replaceChildren(...Object.entries(GAMES).map(([id, game]) => {
+  const cards = Object.entries(GAMES).map(([id, game]) => {
     const card = el("div", "game");
     const list = el("ul");
     gameRounds(id).forEach((round) => list.append(el("li", "", `${round.icon} ${round.title}`)));
@@ -829,14 +850,15 @@ function renderGames() {
     play.addEventListener("click", () => startShow(id));
     card.append(el("h2", "", `${game.icon} ${game.title}`), list, play);
     if (resume) {
-      const fresh = el("button", "ctrl", "🔄 New game");
+      const fresh = el("button", "ctrl", "🔄 Restart questions");
       fresh.addEventListener("click", () => {
-        if (confirm(`Start a new ${game.title} game? Its scores will be lost.`)) openSetup(id);
+        if (confirm(`Restart ${game.title} questions? Team scores are kept.`)) openSetup(id);
       });
       card.append(fresh);
     }
     return card;
-  }));
+  });
+  $("games").replaceChildren(...(state.match ? [matchPanel()] : []), ...cards);
 }
 
 function startGame(deck, index = 0) {
@@ -862,9 +884,10 @@ function arrange(puzzles, teams) {
 }
 
 function newShow() {
-  const teams = settings.teams.slice();
+  state.match = state.match || { teams: settings.teams.slice(), scores: settings.teams.map(() => 0), turns: 0 };
+  const { teams, scores } = state.match;
   const order = new Map(gameRounds(state.game).map((round) => [round.id, arrange(round.puzzles, teams.length)]));
-  state.show = { game: state.game, teams, deck: showDeck(), index: 0, order, played: new Set(), scores: teams.map(() => 0), records: new Map() };
+  state.show = { game: state.game, teams, deck: showDeck(), index: 0, order, played: new Set(), scores, records: new Map() };
   state.shows[state.game] = state.show;
   $("setup").hidden = true;
   startGame(state.show.deck, 0);
@@ -1100,9 +1123,9 @@ function ruleLines() {
     ["🎯", "The host picks a section and plays all its questions, then picks the next one. Teams take turns."],
     ["⏱️", rounds.map((round) => `${round.icon} ${settings.times[round.id]}s`).join("  ·  ") + " to answer."],
     ["💡", `Stuck? Ask for a hint once and get ${settings.hint} more seconds. ${quiz ? "" : "No hints for memes."}`],
-    ["⏭️", `Time's up? The next team gets ${settings.pass} seconds to steal it for ${settings.steal} points.`],
+    ["⏭️", `Time's up? The next team gets ${settings.pass} seconds to steal it for ${quiz ? settings.quizSteal : settings.steal} points.`],
     quiz
-      ? ["🧠", `Some questions have 4 options (${settings.optionPoints} points), others need a direct answer (${settings.points} points).`]
+      ? ["🧠", `Some questions have 4 options (${settings.optionPoints} points), others need a direct answer (${settings.points} points). Take a hint and the points are halved.`]
       : ["🎬", `Correct answer: ${settings.points} points. Songs and memes: ${settings.bonus} bonus for naming the film.`],
     ["📵", "No phones, no Googling. The host's decision is final."]
   ];
@@ -1135,7 +1158,11 @@ function renderSections(card) {
   gameRounds(state.game).forEach((round) => grid.append(sectionTile(round)));
   const end = el("button", "big-btn", "🎉 End the show");
   end.addEventListener("click", endShow);
-  card.append(el("h2", "round-name", `${SECTIONS.icon} ${SECTIONS.title}`), grid, end);
+  const other = el("button", "ctrl", `🔁 Switch to ${GAMES[state.game === "quiz" ? "pic" : "quiz"].title}`);
+  other.addEventListener("click", goHome);
+  const actions = el("div", "home-actions");
+  actions.append(other, end);
+  card.append(el("h2", "round-name", `${SECTIONS.icon} ${SECTIONS.title}`), grid, actions);
 }
 
 function renderEnd(card, slide) {
@@ -1174,7 +1201,7 @@ function assignTurn(slide) {
   if (!isScored(slide)) return;
   const { records } = state.show;
   if (!records.has(slide.puzzle)) {
-    records.set(slide.puzzle, { turn: records.size % state.show.teams.length, passed: false, correct: null, bonus: null });
+    records.set(slide.puzzle, { turn: state.match.turns++ % state.show.teams.length, passed: false, hinted: false, correct: null, bonus: null });
   }
 }
 
@@ -1203,7 +1230,8 @@ function award(kind, points) {
 
 function worth(slide, record) {
   const value = slide.puzzle.options ? settings.optionPoints : settings.points;
-  return record.passed ? Math.min(settings.steal, value) : value;
+  const points = record.passed ? Math.min(slide.round.game === "quiz" ? settings.quizSteal : settings.steal, value) : value;
+  return slide.round.game === "quiz" && record.hinted ? Math.ceil(points / 2) : points;
 }
 
 function markCorrect() {
@@ -1300,13 +1328,21 @@ function openSetup(game) {
   $("team-count").value = settings.teams.length;
   $("team-names").replaceChildren();
   renderTeamNames();
+  const locked = Boolean(state.match);
+  if (locked) settings.teams = state.match.teams.slice();
+  $("team-count").value = settings.teams.length;
+  $("team-names").replaceChildren();
+  renderTeamNames();
+  $("team-count").disabled = locked;
+  $("team-names").querySelectorAll("input").forEach((input) => (input.disabled = locked));
+  $("team-note").hidden = !locked;
   const timers = $("timer-fields");
   timers.querySelectorAll("label").forEach((node) => node.remove());
   gameRounds(game).forEach((round) => timers.append(numberField(`time-${round.id}`, `${round.icon} ${round.title}`, settings.times[round.id], 5)));
   const rules = $("rule-fields");
   rules.querySelectorAll("label").forEach((node) => node.remove());
-  const unused = game === "quiz" ? "bonus" : "optionPoints";
-  RULE_FIELDS.filter(([key]) => key !== unused).forEach(([key, text, min]) => rules.append(numberField(`rule-${key}`, text, settings[key], min)));
+  const unused = game === "quiz" ? ["bonus", "steal"] : ["optionPoints", "quizSteal"];
+  RULE_FIELDS.filter(([key]) => !unused.includes(key)).forEach(([key, text, min]) => rules.append(numberField(`rule-${key}`, text, settings[key], min)));
   $("home").hidden = true;
   $("setup").hidden = false;
 }
@@ -1378,6 +1414,8 @@ function move(step) {
 function showHint() {
   if ($("hint-btn").disabled) return;
   state.hintShown = true;
+  const record = currentRecord();
+  if (record) record.hinted = true;
   state.timer.endsAt += settings.hint * 1000;
   renderSlide();
 }
