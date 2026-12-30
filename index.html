@@ -314,8 +314,16 @@
   .meme.large .meme-img { max-height: 36vh; }
   #card .rounds { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
   .title-card:has(.rules) .round-name, .card:has(.rounds) .round-name { font-size: clamp(1.8rem, 3vw, 2.8rem); }
-  #card .round-tile { padding: 12px 14px; }
+  .title-card .round-icon { font-size: clamp(3rem, 7vw, 6rem); line-height: 1.1; }
+  .title-card .round-name { font-size: clamp(2rem, 4.4vw, 4rem); }
+  .title-card .round-sub { font-size: clamp(1rem, 1.8vw, 1.6rem); }
+  #card .round-tile { padding: 10px 14px; gap: 6px; }
   #card .round-tile .icon { font-size: 1.9rem; }
+  .section-tile:hover { transform: none; box-shadow: none; }
+  .eras { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 6px; }
+  .era-btn { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 10px; padding: 9px 14px; background: var(--bg); border: 2px solid var(--tile); border-radius: 12px; font-size: 1.1rem; }
+  .era-btn:hover:not(:disabled), .era-btn:focus-visible { background: color-mix(in srgb, var(--tile) 25%, var(--bg)); outline: none; }
+  .era-btn:disabled { opacity: 0.4; cursor: default; }
   #card .round-tile .name { font-size: 1.2rem; }
   .quiz-answer .answer-main { font-size: clamp(1.7rem, 3.2vw, 3rem); }
   .answer-main { font-size: clamp(1.8rem, 3.6vw, 3.4rem); }
@@ -478,7 +486,12 @@ const ACTOR_PHOTOS = {
 
 const actors = (...names) => names.map((name) => ({ name, photo: ACTOR_PHOTOS[name] }));
 
-const ROUNDS = [
+const ERAS = {
+  old: { name: "80s", note: "Classics from before 2000." },
+  recent: { name: "2000s & Beyond", note: "From 2000 onwards." }
+};
+
+const PIC_SECTIONS = [
   {
     id: "movies",
     icon: "🎬",
@@ -486,23 +499,42 @@ const ROUNDS = [
     subtitle: "Decode the emojis. Name the Bollywood film.",
     color: "#ffb703",
     question: "Which Bollywood movie is this?",
-    puzzles: [
-      { clueType: "emoji", clue: "🏍️💨💥🚓", hint: "2004 · Bikes, heists, and a title track everyone knows", answer: "Dhoom", fact: "John Abraham, Abhishek Bachchan and Uday Chopra. Dhoom machale!" },
-      { clueType: "emoji", clue: "⭐⭐ 🌍 ⬆️", hint: "2007 · Aamir Khan plays an art teacher", answer: "Taare Zameen Par", fact: "Ishaan Awasthi made a whole generation rethink dyslexia." },
-      { clueType: "emoji", clue: "🏏🌧️👳‍♂️💰🇬🇧", hint: "2001 · Villagers vs the British, cricket for tax", answer: "Lagaan", fact: "Nominated for the Oscar for Best Foreign Language Film." },
-      { clueType: "emoji", clue: "🤼‍♀️👨‍👧‍👧🥇", hint: "2016 · “Mhaari chhoriyan chhoron se kam hai ke?”", answer: "Dangal", fact: "Based on Mahavir Singh Phogat and his daughters Geeta and Babita." },
-      { clueType: "emoji", clue: "🚽❤️📖", hint: "2017 · Akshay Kumar, a love story about sanitation", answer: "Toilet: Ek Prem Katha", fact: "Inspired by real campaigns for household toilets in rural India." },
-      { clueType: "emoji", clue: "👽📻🙏❓", hint: "2014 · An alien loses his remote", answer: "PK", fact: "Aamir Khan's alien asks why God's ‘wrong number’ keeps getting dialled." },
-      { clueType: "emoji", clue: "👑👰‍♀️✈️🗼", hint: "2013 · Kangana goes on her honeymoon alone", answer: "Queen", fact: "Rani from Rajouri Garden takes Paris and Amsterdam by herself." },
-      { clueType: "emoji", clue: "❤️ 👰 🚂 🌻", hint: "1995 · Raj and Simran, Europe and Punjab", answer: "Dilwale Dulhania Le Jayenge", fact: "Ran at Mumbai's Maratha Mandir for over 1,000 weeks." },
-      { clueType: "emoji", clue: "👻👩 🧱✍️", hint: "2018 · Horror-comedy set in Chanderi", answer: "Stree", fact: "Townspeople wrote “O Stree, kal aana” on their walls." },
-      { clueType: "emoji", clue: "🏃‍♂️🏃‍♂️🏃‍♂️", hint: "2013 · The Flying Sikh", answer: "Bhaag Milkha Bhaag", fact: "Farhan Akhtar played the athlete Milkha Singh." },
-      { clueType: "emoji", clue: "🏑👩‍👩‍👧‍👧🇮🇳🏆", hint: "2007 · SRK coaches the women's hockey team", answer: "Chak De! India", fact: "SRK's “Sattar minute” speech is still quoted in every dressing room." },
-      { clueType: "emoji", clue: "📅➡️ ❓ ✅❌", hint: "2003 · New York, SRK, and “Har ghadi badal rahi hai…”", answer: "Kal Ho Naa Ho", fact: "Literally: ‘Tomorrow may or may not come’." },
-      { clueType: "emoji", clue: "🙏 ✍️ 👫", hint: "2008 · SRK as shy Surinder and his alter-ego Raj", answer: "Rab Ne Bana Di Jodi", fact: "Anushka Sharma's debut film." },
-      { clueType: "emoji", clue: "🥥🌴 🚄 🧔‍♂️👩", hint: "2013 · “Don't underestimate the power of a common man”", answer: "Chennai Express", fact: "The famous Lungi Dance was a tribute to Rajinikanth." },
-      { clueType: "emoji", clue: "🚀🔴 👩‍🔬👩‍🔬👩‍🔬", hint: "2019 · Akshay Kumar and the women scientists of ISRO", answer: "Mission Mangal", fact: "Based on ISRO's 2014 Mars Orbiter Mission." },
-    ]
+    eras: {
+      old: [
+          { clueType: "emoji", clue: "🌅➡️🌇", hint: "1970 · Manoj Kumar shows India to London", answer: "Purab Aur Paschim", fact: "The title means ‘East and West’." },
+          { clueType: "emoji", clue: "🐘🤝🙋‍♂️", hint: "1971 · Rajesh Khanna and his four-legged friends", answer: "Haathi Mere Saathi", fact: "The title means ‘elephants, my companions’." },
+          { clueType: "emoji", clue: "👯‍♀️🔄🏠", hint: "1972 · Hema Malini in a double role", answer: "Seeta Aur Geeta", fact: "Twin sisters swap homes." },
+          { clueType: "emoji", clue: "🏙️🚌➡️🏖️", hint: "1972 · Amitabh Bachchan and Mehmood on a long bus ride", answer: "Bombay to Goa", fact: "Mehmood's bus conductor steals the show." },
+          { clueType: "emoji", clue: "🫓👕🏠", hint: "1974 · Manoj Kumar and the three basic needs", answer: "Roti Kapda Aur Makaan", fact: "The title means ‘food, clothing and shelter’." },
+          { clueType: "emoji", clue: "🌪️💨👩‍💼🗳️", hint: "1975 · Suchitra Sen as a politician, with Sanjeev Kumar", answer: "Aandhi", fact: "Directed by Gulzar." },
+          { clueType: "emoji", clue: "🩸💦", hint: "1977 · Amitabh Bachchan, Vinod Khanna and Rekha", answer: "Khoon Pasina", fact: "The title means ‘blood and sweat’." },
+          { clueType: "emoji", clue: "👨👩➕💃", hint: "1978 · Sanjeev Kumar is a married man with a secretary", answer: "Pati Patni Aur Woh", fact: "Remade in 2019 with Kartik Aaryan." },
+          { clueType: "emoji", clue: "🔥🚂🔥", hint: "1980 · Dharmendra, Jeetendra and Vinod Khanna on the rails", answer: "The Burning Train", fact: "The train in the film is called the Super Express." },
+          { clueType: "emoji", clue: "2️⃣ ➕ 2️⃣ = 5️⃣", hint: "1980 · Amitabh and Shashi Kapoor as rival crooks in a school", answer: "Do Aur Do Paanch", fact: "The title means ‘two and two make five’." },
+          { clueType: "emoji", clue: "7️⃣ ⬆️ 7️⃣ 🃏", hint: "1982 · Amitabh, Hema Malini and a house full of brothers", answer: "Satte Pe Satta", fact: "Inspired by Seven Brides for Seven Brothers." },
+          { clueType: "emoji", clue: "🕺🎸✨🎤", hint: "1982 · Mithun Chakraborty as Jimmy", answer: "Disco Dancer", fact: "A huge hit in the Soviet Union too." },
+          { clueType: "emoji", clue: "🧳💪🚉", hint: "1983 · Amitabh as Iqbal, badge number 786", answer: "Coolie", fact: "Amitabh was badly injured in a fight scene while shooting it." },
+          { clueType: "emoji", clue: "🐍👩💎", hint: "1986 · Sridevi and “Main Teri Dushman”", answer: "Nagina", fact: "Amrish Puri plays the snake charmer." },
+          { clueType: "emoji", clue: "🧔‍♂️⌚🚫👀", hint: "1987 · Anil Kapoor, Sridevi and “Mogambo khush hua”", answer: "Mr. India", fact: "A special watch makes the hero invisible." },
+          { clueType: "emoji", clue: "❤️ 👰 🚂 🌻", hint: "1995 · Raj and Simran, Europe and Punjab", answer: "Dilwale Dulhania Le Jayenge", fact: "Ran at Mumbai's Maratha Mandir for over 1,000 weeks." }
+      ],
+      recent: [
+          { clueType: "emoji", clue: "🏏🌧️👳‍♂️💰🇬🇧", hint: "2001 · Villagers vs the British, cricket for tax", answer: "Lagaan", fact: "Nominated for the Oscar for Best Foreign Language Film." },
+          { clueType: "emoji", clue: "📅➡️ ❓ ✅❌", hint: "2003 · New York, SRK, and “Har ghadi badal rahi hai…”", answer: "Kal Ho Naa Ho", fact: "Literally: ‘Tomorrow may or may not come’." },
+          { clueType: "emoji", clue: "🏍️💨💥🚓", hint: "2004 · Bikes, heists, and a title track everyone knows", answer: "Dhoom", fact: "John Abraham, Abhishek Bachchan and Uday Chopra. Dhoom machale!" },
+          { clueType: "emoji", clue: "⭐⭐ 🌍 ⬆️", hint: "2007 · Aamir Khan plays an art teacher", answer: "Taare Zameen Par", fact: "Ishaan Awasthi made a whole generation rethink dyslexia." },
+          { clueType: "emoji", clue: "🏑👩‍👩‍👧‍👧🇮🇳🏆", hint: "2007 · SRK coaches the women's hockey team", answer: "Chak De! India", fact: "SRK's “Sattar minute” speech is still quoted in every dressing room." },
+          { clueType: "emoji", clue: "🙏 ✍️ 👫", hint: "2008 · SRK as shy Surinder and his alter-ego Raj", answer: "Rab Ne Bana Di Jodi", fact: "Anushka Sharma's debut film." },
+          { clueType: "emoji", clue: "👑👰‍♀️✈️🗼", hint: "2013 · Kangana goes on her honeymoon alone", answer: "Queen", fact: "Rani from Rajouri Garden takes Paris and Amsterdam by herself." },
+          { clueType: "emoji", clue: "🏃‍♂️🏃‍♂️🏃‍♂️", hint: "2013 · The Flying Sikh", answer: "Bhaag Milkha Bhaag", fact: "Farhan Akhtar played the athlete Milkha Singh." },
+          { clueType: "emoji", clue: "🥥🌴 🚄 🧔‍♂️👩", hint: "2013 · “Don't underestimate the power of a common man”", answer: "Chennai Express", fact: "The famous Lungi Dance was a tribute to Rajinikanth." },
+          { clueType: "emoji", clue: "👽📻🙏❓", hint: "2014 · An alien loses his remote", answer: "PK", fact: "Aamir Khan's alien asks why God's ‘wrong number’ keeps getting dialled." },
+          { clueType: "emoji", clue: "🤼‍♀️👨‍👧‍👧🥇", hint: "2016 · “Mhaari chhoriyan chhoron se kam hai ke?”", answer: "Dangal", fact: "Based on Mahavir Singh Phogat and his daughters Geeta and Babita." },
+          { clueType: "emoji", clue: "🚽❤️📖", hint: "2017 · Akshay Kumar, a love story about sanitation", answer: "Toilet: Ek Prem Katha", fact: "Inspired by real campaigns for household toilets in rural India." },
+          { clueType: "emoji", clue: "👻👩 🧱✍️", hint: "2018 · Horror-comedy set in Chanderi", answer: "Stree", fact: "Townspeople wrote “O Stree, kal aana” on their walls." },
+          { clueType: "emoji", clue: "🚀🔴 👩‍🔬👩‍🔬👩‍🔬", hint: "2019 · Akshay Kumar and the women scientists of ISRO", answer: "Mission Mangal", fact: "Based on ISRO's 2014 Mars Orbiter Mission." }
+      ]
+    }
   },
   {
     id: "songs",
@@ -511,23 +543,41 @@ const ROUNDS = [
     subtitle: "Name the Bollywood song, and the film it's from. Includes songs from tanvik's Baamboozle game #565312.",
     color: "#f15bb5",
     question: "Which Bollywood song is this? Bonus: which film?",
-    puzzles: [
-      { clueType: "emoji", clue: "1️⃣ 2️⃣ 3️⃣ 4️⃣ … 💃", hint: "1988 · Madhuri Dixit", answer: "“Ek Do Teen” (Tezaab)", fact: "Madhuri counted all the way to 13." },
-      { clueType: "emoji", clue: "🚂⬆️💃🕺", hint: "1998 · Danced on the roof of a moving train", answer: "“Chaiyya Chaiyya” (Dil Se)", fact: "Shot on the Nilgiri Mountain Railway with SRK and Malaika Arora." },
-      { clueType: "emoji", clue: "😉 👧 😉", hint: "1996 original, remade for Simmba in 2018", answer: "“Aankh Maare” (Tere Mere Sapne)", fact: "Recreated in Simmba with Ranveer Singh and Sara Ali Khan." },
-      { clueType: "emoji", clue: "🕶️⬛💃", hint: "2016 · Sidharth Malhotra & Katrina Kaif", answer: "“Kala Chashma” (Baar Baar Dekho)", fact: "Every wedding sangeet since 2016." },
-      { clueType: "emoji", clue: "7️⃣ 🌊🌊 ➡️ 🏝️", hint: "1992 · Divya Bharti", answer: "“Saat Samundar Paar” (Vishwatma)", fact: "Still fills the dance floor at every wedding." },
-      { clueType: "emoji", clue: "🫵 🚪🚶 ➡️ ❤️ 🔔🔔", hint: "2014 · Ranveer, Arjun & Priyanka in 1970s Calcutta", answer: "“Tune Maari Entriyaan” (Gunday)", fact: "Two friends fall for the same cabaret dancer." },
-      { clueType: "emoji", clue: "⚫⚫ 👁️👁️", hint: "1993 · SRK as an anti-hero", answer: "“Yeh Kaali Kaali Aankhen” (Baazigar)", fact: "Shah Rukh, Kajol and Shilpa Shetty. Music by Anu Malik." },
-      { clueType: "emoji", clue: "💧💧 🌧️ 🚰", hint: "1994 · Akshay Kumar & Raveena Tandon", answer: "“Tip Tip Barsa Paani” (Mohra)", fact: "Recreated in Sooryavanshi (2021)." },
-      { clueType: "emoji", clue: "❤️ ☎️ 🔔🔔🔔", hint: "2019 · Ayushmann takes calls as ‘Pooja’", answer: "“Dil Ka Telephone” (Dream Girl)", fact: "Karamveer's voice as Pooja had half the town calling." },
-      { clueType: "emoji", clue: "👂 🫵 ❓ 😭🎤", hint: "2013 · A singer's rise and fall", answer: "“Sun Raha Hai” (Aashiqui 2)", fact: "Ankit Tiwari sang the male version, Shreya Ghoshal the female one." },
-      { clueType: "emoji", clue: "🙋‍♂️👞 = 🇯🇵", hint: "1955 · Raj Kapoor's tramp", answer: "“Mera Joota Hai Japani” (Shree 420)", fact: "Japanese shoes, English trousers, Russian hat. The heart is still Indian." },
-      { clueType: "emoji", clue: "1️⃣ 👧 👀 ➡️ 🌸🌙🕯️", hint: "1994 · Anil Kapoor & Manisha Koirala", answer: "“Ek Ladki Ko Dekha” (1942: A Love Story)", fact: "R.D. Burman's music, released after his death." },
-      { clueType: "emoji", clue: "☀️⬇️ 🌙🔥", hint: "2001 · SRK & Kajol at the pyramids", answer: "“Suraj Hua Maddham” (Kabhi Khushi Kabhie Gham…)", fact: "Shot in Egypt." },
-      { clueType: "emoji", clue: "🚶‍♀️❓ 🦚👩", hint: "2018 · Punjabi wedding banger, comedy about a late pregnancy", answer: "“Morni Banke” (Badhaai Ho)", fact: "Guru Randhawa's recreation for the film." },
-      { clueType: "emoji", clue: "👀 🏹 💘", hint: "2012 · Ajay Devgn & Asin, Rohit Shetty comedy", answer: "“Chalao Na Naino Se Baan Re” (Bol Bachchan)", fact: "Sung by Shreya Ghoshal and Himesh Reshammiya." }
-    ]
+    eras: {
+      old: [
+          { clueType: "emoji", clue: "🙋‍♂️👞 = 🇯🇵", hint: "1955 · Raj Kapoor's tramp", answer: "“Mera Joota Hai Japani” (Shree 420)", fact: "Japanese shoes, English trousers, Russian hat. The heart is still Indian." },
+          { clueType: "emoji", clue: "🌸⭐ 🗣️ 👧 1️⃣0️⃣0️⃣0️⃣", hint: "1971 · Dev Anand sings to his little sister", answer: "“Phoolon Ka Taaron Ka” (Hare Rama Hare Krishna)", fact: "A Raksha Bandhan favourite." },
+          { clueType: "emoji", clue: "1️⃣ ❤️ 🎶", hint: "1972 · Manoj Kumar film, with a violin by the sea", answer: "“Ek Pyar Ka Nagma Hai” (Shor)", fact: "Sung by Lata Mangeshkar and Mukesh." },
+          { clueType: "emoji", clue: "🙋‍♂️ ✍️📜 ❌", hint: "1973 · Rishi Kapoor's first film as a hero", answer: "“Main Shayar To Nahin” (Bobby)", fact: "Sung by Shailendra Singh." },
+          { clueType: "emoji", clue: "🥷 ❤️ 🫵", hint: "1973 · Zeenat Aman with a guitar", answer: "“Chura Liya Hai Tumne” (Yaadon Ki Baaraat)", fact: "Sung by Asha Bhosle and Mohammed Rafi." },
+          { clueType: "emoji", clue: "🚂 📣 👋", hint: "1974 · Dharmendra film, sung by Kishore Kumar", answer: "“Gaadi Bula Rahi Hai” (Dost)", fact: "The train's whistle is a lesson about life." },
+          { clueType: "emoji", clue: "👬 🏍️ ❌💔", hint: "1975 · Two friends on a motorbike with a sidecar", answer: "“Yeh Dosti Hum Nahin Todenge” (Sholay)", fact: "Sung by Kishore Kumar and Manna Dey." },
+          { clueType: "emoji", clue: "🌙 🙋‍♂️ ❤️", hint: "1977 · R.D. Burman music, Rishi Kapoor film", answer: "“Chand Mera Dil” (Hum Kisise Kum Naheen)", fact: "Sung by Mohammed Rafi." },
+          { clueType: "emoji", clue: "🌿😋 🔴👄 🛕", hint: "1978 · Amitabh Bachchan dances after a little bhang", answer: "“Khaike Paan Banaras Wala” (Don)", fact: "Used again in the 2006 Don with Shah Rukh Khan." },
+          { clueType: "emoji", clue: "🪘 👨 🎶💃", hint: "1979 · Rishi Kapoor and Jaya Prada", answer: "“Dafli Wale Dafli Baja” (Sargam)", fact: "Music by Laxmikant-Pyarelal." },
+          { clueType: "emoji", clue: "💧💧 🌧️ 🌿", hint: "1979 · Amitabh and Moushumi Chatterjee walk through Mumbai", answer: "“Rimjhim Gire Sawan” (Manzil)", fact: "There are two versions: one by Kishore Kumar, one by Lata Mangeshkar." },
+          { clueType: "emoji", clue: "🙋‍♂️🏡 🫵❓", hint: "1981 · Amitabh sings about wives of every size", answer: "“Mere Angne Mein” (Laawaris)", fact: "Amitabh Bachchan sang it himself." },
+          { clueType: "emoji", clue: "🔵🔵 🌌 🌙", hint: "1983 · The guitar tune every beginner learns", answer: "“Neele Neele Ambar Par” (Kalaakaar)", fact: "Sung by Kishore Kumar." },
+          { clueType: "emoji", clue: "👨‍🦳🗣️ 👦➡️🌟", hint: "1988 · Aamir Khan with a guitar at the college farewell", answer: "“Papa Kehte Hain” (Qayamat Se Qayamat Tak)", fact: "Sung by Udit Narayan." },
+          { clueType: "emoji", clue: "1️⃣ 2️⃣ 3️⃣ 4️⃣ … 💃", hint: "1988 · Madhuri Dixit", answer: "“Ek Do Teen” (Tezaab)", fact: "Madhuri counted all the way to 13." },
+          { clueType: "emoji", clue: "🕊️ 👉👉 💌", hint: "1989 · Bhagyashree sends a message to Salman Khan", answer: "“Kabootar Ja Ja Ja” (Maine Pyar Kiya)", fact: "Sung by Lata Mangeshkar and S. P. Balasubrahmanyam." },
+          { clueType: "emoji", clue: "7️⃣ 🌊🌊 ➡️ 🏝️", hint: "1992 · Divya Bharti", answer: "“Saat Samundar Paar” (Vishwatma)", fact: "Still fills the dance floor at every wedding." },
+          { clueType: "emoji", clue: "⚫⚫ 👁️👁️", hint: "1993 · SRK as an anti-hero", answer: "“Yeh Kaali Kaali Aankhen” (Baazigar)", fact: "Shah Rukh, Kajol and Shilpa Shetty. Music by Anu Malik." },
+          { clueType: "emoji", clue: "💧💧 🌧️ 🚰", hint: "1994 · Akshay Kumar & Raveena Tandon", answer: "“Tip Tip Barsa Paani” (Mohra)", fact: "Recreated in Sooryavanshi (2021)." },
+          { clueType: "emoji", clue: "1️⃣ 👧 👀 ➡️ 🌸🌙🕯️", hint: "1994 · Anil Kapoor & Manisha Koirala", answer: "“Ek Ladki Ko Dekha” (1942: A Love Story)", fact: "R.D. Burman's music, released after his death." },
+          { clueType: "emoji", clue: "😉 👧 😉", hint: "1996 original, remade for Simmba in 2018", answer: "“Aankh Maare” (Tere Mere Sapne)", fact: "Recreated in Simmba with Ranveer Singh and Sara Ali Khan." },
+          { clueType: "emoji", clue: "🚂⬆️💃🕺", hint: "1998 · Danced on the roof of a moving train", answer: "“Chaiyya Chaiyya” (Dil Se)", fact: "Shot on the Nilgiri Mountain Railway with SRK and Malaika Arora." }
+      ],
+      recent: [
+          { clueType: "emoji", clue: "☀️⬇️ 🌙🔥", hint: "2001 · SRK & Kajol at the pyramids", answer: "“Suraj Hua Maddham” (Kabhi Khushi Kabhie Gham…)", fact: "Shot in Egypt." },
+          { clueType: "emoji", clue: "👀 🏹 💘", hint: "2012 · Ajay Devgn & Asin, Rohit Shetty comedy", answer: "“Chalao Na Naino Se Baan Re” (Bol Bachchan)", fact: "Sung by Shreya Ghoshal and Himesh Reshammiya." },
+          { clueType: "emoji", clue: "👂 🫵 ❓ 😭🎤", hint: "2013 · A singer's rise and fall", answer: "“Sun Raha Hai” (Aashiqui 2)", fact: "Ankit Tiwari sang the male version, Shreya Ghoshal the female one." },
+          { clueType: "emoji", clue: "🫵 🚪🚶 ➡️ ❤️ 🔔🔔", hint: "2014 · Ranveer, Arjun & Priyanka in 1970s Calcutta", answer: "“Tune Maari Entriyaan” (Gunday)", fact: "Two friends fall for the same cabaret dancer." },
+          { clueType: "emoji", clue: "🕶️⬛💃", hint: "2016 · Sidharth Malhotra & Katrina Kaif", answer: "“Kala Chashma” (Baar Baar Dekho)", fact: "Every wedding sangeet since 2016." },
+          { clueType: "emoji", clue: "🚶‍♀️❓ 🦚👩", hint: "2018 · Punjabi wedding banger, comedy about a late pregnancy", answer: "“Morni Banke” (Badhaai Ho)", fact: "Guru Randhawa's recreation for the film." },
+          { clueType: "emoji", clue: "❤️ ☎️ 🔔🔔🔔", hint: "2019 · Ayushmann takes calls as ‘Pooja’", answer: "“Dil Ka Telephone” (Dream Girl)", fact: "Karamveer's voice as Pooja had half the town calling." }
+      ]
+    }
   },
   {
     id: "memes",
@@ -536,111 +586,114 @@ const ROUNDS = [
     subtitle: "You've seen these all over Insta. What is the dialogue in each meme?",
     color: "#2ec4b6",
     question: "What is the dialogue in the meme below? Bonus: which film?",
-    puzzles: [
-      { clueType: "meme", image: "Mere Karan Arjun aayenge! .jpg", clue: "Rakhee, waiting for her sons", answer: "“Mere Karan Arjun aayenge!”", fact: "Rakhee · Karan Arjun (1995)" },
-      { clueType: "meme", image: "Jaa Simran jaa, jee le apni zindagi.jpg", clue: "Amrish Puri lets go of Kajol's hand at the train", answer: "“Jaa Simran jaa, jee le apni zindagi!”", fact: "Amrish Puri · Dilwale Dulhania Le Jayenge (1995)" },
-      { clueType: "meme", image: "Itna sannata kyun hai bhai? .png", clue: "Rahim Chacha in a silent village", answer: "“Itna sannata kyun hai bhai?”", fact: "Rahim Chacha (A.K. Hangal) · Sholay (1975)" },
-      { clueType: "meme", image: "Teja main hoon, mark idhar hai (andaaz apna apna).png", clue: "Paresh Rawal as Teja", answer: "“Teja main hoon, mark idhar hai!”", fact: "Teja (Paresh Rawal) · Andaz Apna Apna (1994)" },
-      { clueType: "meme", image: "Utha le re baba… mereko nahi re, in dono ko.png", clue: "Baburao praying", answer: "“Utha le re baba… mereko nahi re, in dono ko!”", fact: "Baburao (Paresh Rawal) · Hera Pheri (2000)" },
-      { clueType: "meme", image: "Chilla chilla ke scheeme bata de sabko.png", clue: "Raju (Akshay Kumar) in sunglasses", answer: "“Zor zor se bol ke sabko scheme bata de!”", fact: "Raju (Akshay Kumar) · Phir Hera Pheri (2006) · often quoted as “Chilla chilla ke…”" },
-      { clueType: "meme", image: "dekh raha hai binod.png", clue: "Banrakas explaining something to Binod", answer: "“Dekh raha hai Binod?”", fact: "Banrakas (Durgesh Kumar) · Panchayat (2020 web series)" },
-      { clueType: "meme", image: "Thappad se darr nahi lagta sahab, pyaar se lagta hai.png", clue: "Sonakshi Sinha as Rajjo", answer: "“Thappad se darr nahi lagta sahab, pyaar se lagta hai”", fact: "Rajjo · Dabangg (2010)" },
-      { clueType: "meme", image: "Behen darr gayi, Behen Darr Gayi (Bhagam Bhag).png", clue: "Akshay Kumar with arms in the air", answer: "“Behen darr gayi, behen darr gayi!”", fact: "Akshay Kumar · Bhagam Bhag (2006)" },
-      { clueType: "meme", image: "abhi maja ayega na bhidu.png", clue: "Johnny Lever, wide-eyed", answer: "“Abhi maza aayega na bhidu!”", fact: "Johnny Lever · Phir Hera Pheri (2006)" },
-      { clueType: "meme", image: "Iski gurantee main nahi le sakta (khatta meetha).png", clue: "Johnny Lever, shocked", answer: "“Iski guarantee main nahi le sakta!”", fact: "Johnny Lever · Khatta Meetha (2010)" },
-      { clueType: "meme", image: "Ek chutki sindoor ki keemat tum kya jaano, Ramesh babu_ .jpg", clue: "Deepika as Shantipriya", answer: "“Ek chutki sindoor ki keemat tum kya jaano, Ramesh babu?”", fact: "Shantipriya · Om Shanti Om (2007)" },
-      { clueType: "meme", image: "Yeh Baburav ka style hai.png", clue: "Baburao and Raju", answer: "“Yeh Baburao ka style hai!”", fact: "Baburao (Paresh Rawal) · Hera Pheri (2000)" },
-      { clueType: "meme", image: "tera baap yaha chod ke gaya tha ki teri maa. (welcome).png", clue: "Paresh Rawal on the phone", answer: "“Tera baap yahan chhod ke gaya tha ki teri maa?”", fact: "Dr. Ghungroo (Paresh Rawal) · Welcome (2007)" },
-      { clueType: "meme", image: "Sunai De raha hai behra nahi hun main.png", clue: "Ranbir Kapoor in a white kurta, phone in hand", answer: "“Sunai de raha hai, behra nahi hoon main!”", fact: "Ranvijay (Ranbir Kapoor) · Animal (2023)" },
-      { clueType: "meme", image: "50 Rupey kaat overacting ka.png", clue: "Raju (Akshay Kumar) pointing at someone", answer: "“50 rupaye kaat, overacting ke!”", fact: "Raju (Akshay Kumar) · Hera Pheri (2000)" },
-      { clueType: "meme", image: "Is kaam ke liye waqt hi waqt hai..png", clue: "Akshay Kumar and Nana Patekar at a party", answer: "“Is kaam ke liye waqt hi waqt hai!”", fact: "Akshay Kumar & Nana Patekar · Welcome (2007)" },
-      { clueType: "meme", image: "Ashleel hai leh Launda (3idiots).png", clue: "Two guests in the college auditorium", answer: "“Ashleel hai… leh launda!”", fact: "3 Idiots (2009)" },
-      { clueType: "meme", image: "mujhe saab ata hai, isko kuch nahi aata, me issey sab sikhadunga.png", clue: "Rajpal Yadav, with Shahid Kapoor behind him", answer: "“Mujhe sab aata hai, isko kuch nahi aata, main isse sab sikha dunga!”", fact: "Rajpal Yadav · Chup Chup Ke (2006)" },
-      { clueType: "meme", image: "kya tum mentally challenged ho my boy..png", clue: "Two friends in sunglasses on a road trip", answer: "“Kya tum mentally challenged ho, my bwoy?”", fact: "Zindagi Na Milegi Dobara (2011)" },
-    ]
-  },
-  {
-    id: "actors80",
-    icon: "📼",
-    title: "Actor Combo: 80s",
-    subtitle: "Stars of the 70s and 80s. Which film brought them together?",
-    color: "#f9844a",
-    question: "Which is the one film all of them are in?",
-    puzzles: [
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Jaya Bachchan", "Pran"), hint: "1973 · The angry young man arrives; “Yaari Hai Imaan Mera”", answer: "Zanjeer", fact: "Amitabh's breakthrough as Inspector Vijay." },
-      { clueType: "actors", clue: actors("Rajesh Khanna", "Amitabh Bachchan", "Rekha", "Simi Garewal"), hint: "1973 · Two friends, one a mill owner's son, and a workers' strike", answer: "Namak Haraam", fact: "Directed by Hrishikesh Mukherjee." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Neetu Singh", "Nirupa Roy"), hint: "1975 · “Mere paas maa hai”", answer: "Deewaar", fact: "Written by Salim-Javed." },
-      { clueType: "actors", clue: actors("Dharmendra", "Sharmila Tagore", "Amitabh Bachchan", "Jaya Bachchan"), hint: "1975 · A professor pretends to be a driver who speaks pure Hindi", answer: "Chupke Chupke", fact: "Directed by Hrishikesh Mukherjee." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Raakhee", "Rishi Kapoor"), hint: "1976 · A poet and a love story across two generations", answer: "Kabhi Kabhie", fact: "Directed by Yash Chopra." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Vinod Khanna", "Rishi Kapoor"), hint: "1977 · Three brothers separated in childhood", answer: "Amar Akbar Anthony", fact: "Directed by Manmohan Desai." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Sanjeev Kumar", "Hema Malini"), hint: "1978 · A son sets out to ruin his builder father", answer: "Trishul", fact: "Directed by Yash Chopra." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Vinod Khanna", "Raakhee", "Rekha"), hint: "1978 · “Salaam-e-Ishq”", answer: "Muqaddar Ka Sikandar", fact: "Directed by Prakash Mehra." },
-      { clueType: "actors", clue: actors("Rishi Kapoor", "Tina Munim", "Simi Garewal"), hint: "1980 · A reincarnation revenge story, “Om Shanti Om”", answer: "Karz" },
-      { clueType: "actors", clue: actors("Feroz Khan", "Vinod Khanna", "Zeenat Aman"), hint: "1980 · “Laila O Laila”", answer: "Qurbani", fact: "“Aap Jaisa Koi” is from this film too." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Shatrughan Sinha", "Zeenat Aman"), hint: "1980 · A policeman and a lawyer, best friends in love with the same woman", answer: "Dostana", fact: "The title means ‘friendship’." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Shatrughan Sinha", "Sunil Dutt"), hint: "1980 · The bald villain Shakaal and his island", answer: "Shaan", fact: "Directed by Ramesh Sippy." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Jaya Bachchan", "Rekha"), hint: "1981 · Yash Chopra romance, Holi song “Rang Barse”", answer: "Silsila" },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Shatrughan Sinha", "Rishi Kapoor", "Hema Malini"), hint: "1981 · Manmohan Desai film that starts with a winning lottery ticket", answer: "Naseeb", fact: "The title means ‘destiny’." },
-      { clueType: "actors", clue: actors("Dilip Kumar", "Manoj Kumar", "Shashi Kapoor", "Hema Malini"), hint: "1981 · Freedom fighters against the British; “Zindagi Ki Na Toote Ladi”", answer: "Kranti", fact: "Directed by Manoj Kumar." },
-      { clueType: "actors", clue: actors("Dilip Kumar", "Amitabh Bachchan"), hint: "1982 · A police officer father against his son", answer: "Shakti" },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Smita Patil", "Parveen Babi"), hint: "1982 · “Pag ghunghroo baandh”", answer: "Namak Halaal" },
-      { clueType: "actors", clue: actors("Dilip Kumar", "Shammi Kapoor", "Sanjay Dutt"), hint: "1982 · A grandfather, his grandson and revenge", answer: "Vidhaata", fact: "Directed by Subhash Ghai." },
-      { clueType: "actors", clue: actors("Dilip Kumar", "Anil Kapoor", "Waheeda Rehman"), hint: "1984 · An honest newspaper editor and a street tough", answer: "Mashaal", fact: "Directed by Yash Chopra." },
-      { clueType: "actors", clue: actors("Rishi Kapoor", "Kamal Haasan", "Dimple Kapadia"), hint: "1985 · A love triangle by the sea in Goa", answer: "Saagar" },
-      { clueType: "actors", clue: actors("Dilip Kumar", "Nutan", "Jackie Shroff"), hint: "1986 · A jailer trains three prisoners for a mission", answer: "Karma" },
-      { clueType: "actors", clue: actors("Rishi Kapoor", "Sridevi", "Vinod Khanna"), hint: "1989 · Yash Chopra love story, Sridevi in white", answer: "Chandni" },
-      { clueType: "actors", clue: actors("Salman Khan", "Bhagyashree"), hint: "1989 · Prem, Suman and a pigeon", answer: "Maine Pyar Kiya" },
-      { clueType: "actors", clue: actors("Anil Kapoor", "Jackie Shroff", "Madhuri Dixit", "Dimple Kapadia"), hint: "1989 · Two brothers, one a police officer", answer: "Ram Lakhan", fact: "Directed by Subhash Ghai." },
-      { clueType: "actors", clue: actors("Naseeruddin Shah", "Sunny Deol", "Jackie Shroff", "Madhuri Dixit"), hint: "1989 · Three heroes, and the song “Oye Oye”", answer: "Tridev", fact: "Directed by Rajiv Rai." }
-    ]
-  },
-  {
-    id: "actors90",
-    icon: "💿",
-    title: "Actor Combo: 90s",
-    subtitle: "Stars of the 90s. Which film brought them together?",
-    color: "#43aa8b",
-    question: "Which is the one film all of them are in?",
-    puzzles: [
-      { clueType: "actors", clue: actors("Sanjay Dutt", "Salman Khan", "Madhuri Dixit"), hint: "1991 · A poet, his friend, and “Dekha Hai Pehli Baar”", answer: "Saajan", fact: "Music by Nadeem-Shravan." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Sridevi", "Nagarjuna"), hint: "1992 · An Afghan horseman keeps his word", answer: "Khuda Gawah", fact: "Parts of it were shot in Afghanistan." },
-      { clueType: "actors", clue: actors("Sanjay Dutt", "Jackie Shroff", "Madhuri Dixit"), hint: "1993 · “Choli Ke Peeche”", answer: "Khal Nayak", fact: "The title means ‘villain’." },
-      { clueType: "actors", clue: actors("Shah Rukh Khan", "Juhi Chawla", "Sunny Deol"), hint: "1993 · An obsessed lover and “K-K-K-Kiran”", answer: "Darr", fact: "Directed by Yash Chopra." },
-      { clueType: "actors", clue: actors("Salman Khan", "Madhuri Dixit", "Renuka Shahane"), hint: "1994 · Weddings, a dog called Tuffy, and “Didi Tera Devar Deewana”", answer: "Hum Aapke Hain Koun..!", fact: "It has 14 songs." },
-      { clueType: "actors", clue: actors("Aamir Khan", "Salman Khan", "Raveena Tandon", "Karisma Kapoor"), hint: "1994 · Amar and Prem chase an heiress", answer: "Andaz Apna Apna", fact: "It became a cult classic years after its release." },
-      { clueType: "actors", clue: actors("Sunny Deol", "Suniel Shetty", "Akshaye Khanna", "Jackie Shroff"), hint: "1997 · “Sandese Aate Hain”", answer: "Border", fact: "Based on the Battle of Longewala in 1971." },
-      { clueType: "actors", clue: actors("Shah Rukh Khan", "Madhuri Dixit", "Karisma Kapoor"), hint: "1997 · A dance troupe and a love triangle", answer: "Dil To Pagal Hai", fact: "Directed by Yash Chopra." },
-      { clueType: "actors", clue: actors("Aamir Khan", "Ajay Devgn", "Kajol", "Juhi Chawla"), hint: "1997 · Two rich fathers try to break up two couples", answer: "Ishq", fact: "The title means ‘love’." },
-      { clueType: "actors", clue: actors("Shah Rukh Khan", "Kajol", "Rani Mukerji", "Salman Khan"), hint: "1998 · Rahul, Anjali, Tina and Aman", answer: "Kuch Kuch Hota Hai", fact: "Karan Johar's directorial debut." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Govinda", "Raveena Tandon"), hint: "1998 · Two policemen and their crooked lookalikes", answer: "Bade Miyan Chote Miyan", fact: "Both heroes play double roles." },
-      { clueType: "actors", clue: actors("Salman Khan", "Aishwarya Rai", "Ajay Devgn"), hint: "1999 · A husband takes his wife to Italy to find her lover", answer: "Hum Dil De Chuke Sanam", fact: "Directed by Sanjay Leela Bhansali." }
-    ]
+    eras: {
+      old: [
+          { clueType: "meme", image: "Mere Karan Arjun aayenge! .jpg", clue: "Rakhee, waiting for her sons", answer: "“Mere Karan Arjun aayenge!”", fact: "Rakhee · Karan Arjun (1995)" },
+          { clueType: "meme", image: "Jaa Simran jaa, jee le apni zindagi.jpg", clue: "Amrish Puri lets go of Kajol's hand at the train", answer: "“Jaa Simran jaa, jee le apni zindagi!”", fact: "Amrish Puri · Dilwale Dulhania Le Jayenge (1995)" },
+          { clueType: "meme", image: "Itna sannata kyun hai bhai? .png", clue: "Rahim Chacha in a silent village", answer: "“Itna sannata kyun hai bhai?”", fact: "Rahim Chacha (A.K. Hangal) · Sholay (1975)" },
+          { clueType: "meme", image: "Teja main hoon, mark idhar hai (andaaz apna apna).png", clue: "Paresh Rawal as Teja", answer: "“Teja main hoon, mark idhar hai!”", fact: "Teja (Paresh Rawal) · Andaz Apna Apna (1994)" }
+      ],
+      recent: [
+          { clueType: "meme", image: "Utha le re baba… mereko nahi re, in dono ko.png", clue: "Baburao praying", answer: "“Utha le re baba… mereko nahi re, in dono ko!”", fact: "Baburao (Paresh Rawal) · Hera Pheri (2000)" },
+          { clueType: "meme", image: "Chilla chilla ke scheeme bata de sabko.png", clue: "Raju (Akshay Kumar) in sunglasses", answer: "“Zor zor se bol ke sabko scheme bata de!”", fact: "Raju (Akshay Kumar) · Phir Hera Pheri (2006) · often quoted as “Chilla chilla ke…”" },
+          { clueType: "meme", image: "dekh raha hai binod.png", clue: "Banrakas explaining something to Binod", answer: "“Dekh raha hai Binod?”", fact: "Banrakas (Durgesh Kumar) · Panchayat (2020 web series)" },
+          { clueType: "meme", image: "Thappad se darr nahi lagta sahab, pyaar se lagta hai.png", clue: "Sonakshi Sinha as Rajjo", answer: "“Thappad se darr nahi lagta sahab, pyaar se lagta hai”", fact: "Rajjo · Dabangg (2010)" },
+          { clueType: "meme", image: "Behen darr gayi, Behen Darr Gayi (Bhagam Bhag).png", clue: "Akshay Kumar with arms in the air", answer: "“Behen darr gayi, behen darr gayi!”", fact: "Akshay Kumar · Bhagam Bhag (2006)" },
+          { clueType: "meme", image: "abhi maja ayega na bhidu.png", clue: "Johnny Lever, wide-eyed", answer: "“Abhi maza aayega na bhidu!”", fact: "Johnny Lever · Phir Hera Pheri (2006)" },
+          { clueType: "meme", image: "Iski gurantee main nahi le sakta (khatta meetha).png", clue: "Johnny Lever, shocked", answer: "“Iski guarantee main nahi le sakta!”", fact: "Johnny Lever · Khatta Meetha (2010)" },
+          { clueType: "meme", image: "Ek chutki sindoor ki keemat tum kya jaano, Ramesh babu_ .jpg", clue: "Deepika as Shantipriya", answer: "“Ek chutki sindoor ki keemat tum kya jaano, Ramesh babu?”", fact: "Shantipriya · Om Shanti Om (2007)" },
+          { clueType: "meme", image: "Yeh Baburav ka style hai.png", clue: "Baburao and Raju", answer: "“Yeh Baburao ka style hai!”", fact: "Baburao (Paresh Rawal) · Hera Pheri (2000)" },
+          { clueType: "meme", image: "tera baap yaha chod ke gaya tha ki teri maa. (welcome).png", clue: "Paresh Rawal on the phone", answer: "“Tera baap yahan chhod ke gaya tha ki teri maa?”", fact: "Dr. Ghungroo (Paresh Rawal) · Welcome (2007)" },
+          { clueType: "meme", image: "Sunai De raha hai behra nahi hun main.png", clue: "Ranbir Kapoor in a white kurta, phone in hand", answer: "“Sunai de raha hai, behra nahi hoon main!”", fact: "Ranvijay (Ranbir Kapoor) · Animal (2023)" },
+          { clueType: "meme", image: "50 Rupey kaat overacting ka.png", clue: "Raju (Akshay Kumar) pointing at someone", answer: "“50 rupaye kaat, overacting ke!”", fact: "Raju (Akshay Kumar) · Hera Pheri (2000)" },
+          { clueType: "meme", image: "Is kaam ke liye waqt hi waqt hai..png", clue: "Akshay Kumar and Nana Patekar at a party", answer: "“Is kaam ke liye waqt hi waqt hai!”", fact: "Akshay Kumar & Nana Patekar · Welcome (2007)" },
+          { clueType: "meme", image: "Ashleel hai leh Launda (3idiots).png", clue: "Two guests in the college auditorium", answer: "“Ashleel hai… leh launda!”", fact: "3 Idiots (2009)" },
+          { clueType: "meme", image: "mujhe saab ata hai, isko kuch nahi aata, me issey sab sikhadunga.png", clue: "Rajpal Yadav, with Shahid Kapoor behind him", answer: "“Mujhe sab aata hai, isko kuch nahi aata, main isse sab sikha dunga!”", fact: "Rajpal Yadav · Chup Chup Ke (2006)" },
+          { clueType: "meme", image: "kya tum mentally challenged ho my boy..png", clue: "Two friends in sunglasses on a road trip", answer: "“Kya tum mentally challenged ho, my bwoy?”", fact: "Zindagi Na Milegi Dobara (2011)" }
+      ]
+    }
   },
   {
     id: "actors",
     icon: "🌟",
-    title: "Actor Combo: 2000s & Beyond",
-    subtitle: "Stars from 2000 onwards. Which film brought them together?",
+    title: "Actor Combo",
+    subtitle: "These stars came together in one film. Which one?",
     color: "#9b5de5",
     question: "Which is the one film all of them are in?",
-    puzzles: [
-      { clueType: "actors", clue: actors("Aamir Khan", "Saif Ali Khan", "Akshaye Khanna"), hint: "2001 · Goa trip, Farhan Akhtar's debut as director", answer: "Dil Chahta Hai", fact: "Defined ‘friends forever’ for a generation." },
-      { clueType: "actors", clue: actors("Hrithik Roshan", "Kajol", "Jaya Bachchan"), hint: "2001 · “It's all about loving your parents”", answer: "Kabhi Khushi Kabhie Gham…", fact: "Plus Amitabh, SRK and Kareena's Poo." },
-      { clueType: "actors", clue: actors("Salman Khan", "Akshay Kumar", "Priyanka Chopra"), hint: "2004 · Two neighbours in Goa fight over one girl", answer: "Mujhse Shaadi Karogi", fact: "Remembered for its cricket match with real Indian cricketers." },
-      { clueType: "actors", clue: actors("Akshay Kumar", "Vidya Balan", "Shiney Ahuja"), hint: "2007 · A haunted haveli and Manjulika", answer: "Bhool Bhulaiyaa", fact: "A remake of the Malayalam film Manichitrathazhu." },
-      { clueType: "actors", clue: actors("Aamir Khan", "R. Madhavan", "Kareena Kapoor"), hint: "2009 · Engineering college, “All is well”", answer: "3 Idiots", fact: "Rancho, Farhan, Raju, and Pia." },
-      { clueType: "actors", clue: actors("Hrithik Roshan", "Farhan Akhtar", "Abhay Deol"), hint: "2011 · A road trip across Spain", answer: "Zindagi Na Milegi Dobara", fact: "Three friends, one bachelor trip, one tomatina." },
-      { clueType: "actors", clue: actors("Aamir Khan", "Kareena Kapoor", "Rani Mukerji"), hint: "2012 · A Mumbai cop investigates a late-night car crash", answer: "Talaash", fact: "Directed by Reema Kagti." },
-      { clueType: "actors", clue: actors("Ranbir Kapoor", "Deepika Padukone", "Aditya Roy Kapur", "Kalki Koechlin"), hint: "2013 · A Manali trek and a wedding", answer: "Yeh Jawaani Hai Deewani", fact: "Bunny, Naina, Avi and Aditi." },
-      { clueType: "actors", clue: actors("Salman Khan", "Kareena Kapoor", "Nawazuddin Siddiqui"), hint: "2015 · Getting a lost girl home to Pakistan", answer: "Bajrangi Bhaijaan", fact: "Munni was played by Harshaali Malhotra." },
-      { clueType: "actors", clue: actors("Ranveer Singh", "Deepika Padukone", "Priyanka Chopra"), hint: "2015 · Sanjay Leela Bhansali period drama", answer: "Bajirao Mastani", fact: "“Pinga” had Deepika and Priyanka dancing together." },
-      { clueType: "actors", clue: actors("Ranveer Singh", "Priyanka Chopra", "Farhan Akhtar"), hint: "2015 · A dysfunctional Punjabi family on a Mediterranean cruise", answer: "Dil Dhadakne Do", fact: "The family dog, Pluto, narrates the film in Aamir Khan's voice." },
-      { clueType: "actors", clue: actors("Ayushmann Khurrana", "Tabu", "Radhika Apte"), hint: "2018 · A pianist who may or may not be blind", answer: "Andhadhun", fact: "Sriram Raghavan thriller. The rabbit still bothers people." },
-      { clueType: "actors", clue: actors("Ranveer Singh", "Alia Bhatt", "Siddhant Chaturvedi"), hint: "2019 · Dharavi rap scene", answer: "Gully Boy", fact: "“Apna time aayega!”" },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Ranbir Kapoor", "Alia Bhatt", "Nagarjuna"), hint: "2022 · Astras and a fire-powered hero", answer: "Brahmāstra: Part One – Shiva", fact: "Ranbir and Alia married the same year it released." }
-    ]
+    eras: {
+      old: [
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Jaya Bachchan", "Pran"), hint: "1973 · The angry young man arrives; “Yaari Hai Imaan Mera”", answer: "Zanjeer", fact: "Amitabh's breakthrough as Inspector Vijay." },
+          { clueType: "actors", clue: actors("Rajesh Khanna", "Amitabh Bachchan", "Rekha", "Simi Garewal"), hint: "1973 · Two friends, one a mill owner's son, and a workers' strike", answer: "Namak Haraam", fact: "Directed by Hrishikesh Mukherjee." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Neetu Singh", "Nirupa Roy"), hint: "1975 · “Mere paas maa hai”", answer: "Deewaar", fact: "Written by Salim-Javed." },
+          { clueType: "actors", clue: actors("Dharmendra", "Sharmila Tagore", "Amitabh Bachchan", "Jaya Bachchan"), hint: "1975 · A professor pretends to be a driver who speaks pure Hindi", answer: "Chupke Chupke", fact: "Directed by Hrishikesh Mukherjee." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Raakhee", "Rishi Kapoor"), hint: "1976 · A poet and a love story across two generations", answer: "Kabhi Kabhie", fact: "Directed by Yash Chopra." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Vinod Khanna", "Rishi Kapoor"), hint: "1977 · Three brothers separated in childhood", answer: "Amar Akbar Anthony", fact: "Directed by Manmohan Desai." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Sanjeev Kumar", "Hema Malini"), hint: "1978 · A son sets out to ruin his builder father", answer: "Trishul", fact: "Directed by Yash Chopra." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Vinod Khanna", "Raakhee", "Rekha"), hint: "1978 · “Salaam-e-Ishq”", answer: "Muqaddar Ka Sikandar", fact: "Directed by Prakash Mehra." },
+          { clueType: "actors", clue: actors("Rishi Kapoor", "Tina Munim", "Simi Garewal"), hint: "1980 · A reincarnation revenge story, “Om Shanti Om”", answer: "Karz" },
+          { clueType: "actors", clue: actors("Feroz Khan", "Vinod Khanna", "Zeenat Aman"), hint: "1980 · “Laila O Laila”", answer: "Qurbani", fact: "“Aap Jaisa Koi” is from this film too." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Shatrughan Sinha", "Zeenat Aman"), hint: "1980 · A policeman and a lawyer, best friends in love with the same woman", answer: "Dostana", fact: "The title means ‘friendship’." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Shatrughan Sinha", "Sunil Dutt"), hint: "1980 · The bald villain Shakaal and his island", answer: "Shaan", fact: "Directed by Ramesh Sippy." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Jaya Bachchan", "Rekha"), hint: "1981 · Yash Chopra romance, Holi song “Rang Barse”", answer: "Silsila" },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Shatrughan Sinha", "Rishi Kapoor", "Hema Malini"), hint: "1981 · Manmohan Desai film that starts with a winning lottery ticket", answer: "Naseeb", fact: "The title means ‘destiny’." },
+          { clueType: "actors", clue: actors("Dilip Kumar", "Manoj Kumar", "Shashi Kapoor", "Hema Malini"), hint: "1981 · Freedom fighters against the British; “Zindagi Ki Na Toote Ladi”", answer: "Kranti", fact: "Directed by Manoj Kumar." },
+          { clueType: "actors", clue: actors("Dilip Kumar", "Amitabh Bachchan"), hint: "1982 · A police officer father against his son", answer: "Shakti" },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Smita Patil", "Parveen Babi"), hint: "1982 · “Pag ghunghroo baandh”", answer: "Namak Halaal" },
+          { clueType: "actors", clue: actors("Dilip Kumar", "Shammi Kapoor", "Sanjay Dutt"), hint: "1982 · A grandfather, his grandson and revenge", answer: "Vidhaata", fact: "Directed by Subhash Ghai." },
+          { clueType: "actors", clue: actors("Dilip Kumar", "Anil Kapoor", "Waheeda Rehman"), hint: "1984 · An honest newspaper editor and a street tough", answer: "Mashaal", fact: "Directed by Yash Chopra." },
+          { clueType: "actors", clue: actors("Rishi Kapoor", "Kamal Haasan", "Dimple Kapadia"), hint: "1985 · A love triangle by the sea in Goa", answer: "Saagar" },
+          { clueType: "actors", clue: actors("Dilip Kumar", "Nutan", "Jackie Shroff"), hint: "1986 · A jailer trains three prisoners for a mission", answer: "Karma" },
+          { clueType: "actors", clue: actors("Rishi Kapoor", "Sridevi", "Vinod Khanna"), hint: "1989 · Yash Chopra love story, Sridevi in white", answer: "Chandni" },
+          { clueType: "actors", clue: actors("Salman Khan", "Bhagyashree"), hint: "1989 · Prem, Suman and a pigeon", answer: "Maine Pyar Kiya" },
+          { clueType: "actors", clue: actors("Anil Kapoor", "Jackie Shroff", "Madhuri Dixit", "Dimple Kapadia"), hint: "1989 · Two brothers, one a police officer", answer: "Ram Lakhan", fact: "Directed by Subhash Ghai." },
+          { clueType: "actors", clue: actors("Naseeruddin Shah", "Sunny Deol", "Jackie Shroff", "Madhuri Dixit"), hint: "1989 · Three heroes, and the song “Oye Oye”", answer: "Tridev", fact: "Directed by Rajiv Rai." },
+          { clueType: "actors", clue: actors("Sanjay Dutt", "Salman Khan", "Madhuri Dixit"), hint: "1991 · A poet, his friend, and “Dekha Hai Pehli Baar”", answer: "Saajan", fact: "Music by Nadeem-Shravan." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Sridevi", "Nagarjuna"), hint: "1992 · An Afghan horseman keeps his word", answer: "Khuda Gawah", fact: "Parts of it were shot in Afghanistan." },
+          { clueType: "actors", clue: actors("Sanjay Dutt", "Jackie Shroff", "Madhuri Dixit"), hint: "1993 · “Choli Ke Peeche”", answer: "Khal Nayak", fact: "The title means ‘villain’." },
+          { clueType: "actors", clue: actors("Shah Rukh Khan", "Juhi Chawla", "Sunny Deol"), hint: "1993 · An obsessed lover and “K-K-K-Kiran”", answer: "Darr", fact: "Directed by Yash Chopra." },
+          { clueType: "actors", clue: actors("Salman Khan", "Madhuri Dixit", "Renuka Shahane"), hint: "1994 · Weddings, a dog called Tuffy, and “Didi Tera Devar Deewana”", answer: "Hum Aapke Hain Koun..!", fact: "It has 14 songs." },
+          { clueType: "actors", clue: actors("Aamir Khan", "Salman Khan", "Raveena Tandon", "Karisma Kapoor"), hint: "1994 · Amar and Prem chase an heiress", answer: "Andaz Apna Apna", fact: "It became a cult classic years after its release." },
+          { clueType: "actors", clue: actors("Sunny Deol", "Suniel Shetty", "Akshaye Khanna", "Jackie Shroff"), hint: "1997 · “Sandese Aate Hain”", answer: "Border", fact: "Based on the Battle of Longewala in 1971." },
+          { clueType: "actors", clue: actors("Shah Rukh Khan", "Madhuri Dixit", "Karisma Kapoor"), hint: "1997 · A dance troupe and a love triangle", answer: "Dil To Pagal Hai", fact: "Directed by Yash Chopra." },
+          { clueType: "actors", clue: actors("Aamir Khan", "Ajay Devgn", "Kajol", "Juhi Chawla"), hint: "1997 · Two rich fathers try to break up two couples", answer: "Ishq", fact: "The title means ‘love’." },
+          { clueType: "actors", clue: actors("Shah Rukh Khan", "Kajol", "Rani Mukerji", "Salman Khan"), hint: "1998 · Rahul, Anjali, Tina and Aman", answer: "Kuch Kuch Hota Hai", fact: "Karan Johar's directorial debut." },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Govinda", "Raveena Tandon"), hint: "1998 · Two policemen and their crooked lookalikes", answer: "Bade Miyan Chote Miyan", fact: "Both heroes play double roles." },
+          { clueType: "actors", clue: actors("Salman Khan", "Aishwarya Rai", "Ajay Devgn"), hint: "1999 · A husband takes his wife to Italy to find her lover", answer: "Hum Dil De Chuke Sanam", fact: "Directed by Sanjay Leela Bhansali." }
+      ],
+      recent: [
+          { clueType: "actors", clue: actors("Aamir Khan", "Saif Ali Khan", "Akshaye Khanna"), hint: "2001 · Goa trip, Farhan Akhtar's debut as director", answer: "Dil Chahta Hai", fact: "Defined ‘friends forever’ for a generation." },
+          { clueType: "actors", clue: actors("Hrithik Roshan", "Kajol", "Jaya Bachchan"), hint: "2001 · “It's all about loving your parents”", answer: "Kabhi Khushi Kabhie Gham…", fact: "Plus Amitabh, SRK and Kareena's Poo." },
+          { clueType: "actors", clue: actors("Salman Khan", "Akshay Kumar", "Priyanka Chopra"), hint: "2004 · Two neighbours in Goa fight over one girl", answer: "Mujhse Shaadi Karogi", fact: "Remembered for its cricket match with real Indian cricketers." },
+          { clueType: "actors", clue: actors("Akshay Kumar", "Vidya Balan", "Shiney Ahuja"), hint: "2007 · A haunted haveli and Manjulika", answer: "Bhool Bhulaiyaa", fact: "A remake of the Malayalam film Manichitrathazhu." },
+          { clueType: "actors", clue: actors("Aamir Khan", "R. Madhavan", "Kareena Kapoor"), hint: "2009 · Engineering college, “All is well”", answer: "3 Idiots", fact: "Rancho, Farhan, Raju, and Pia." },
+          { clueType: "actors", clue: actors("Hrithik Roshan", "Farhan Akhtar", "Abhay Deol"), hint: "2011 · A road trip across Spain", answer: "Zindagi Na Milegi Dobara", fact: "Three friends, one bachelor trip, one tomatina." },
+          { clueType: "actors", clue: actors("Aamir Khan", "Kareena Kapoor", "Rani Mukerji"), hint: "2012 · A Mumbai cop investigates a late-night car crash", answer: "Talaash", fact: "Directed by Reema Kagti." },
+          { clueType: "actors", clue: actors("Ranbir Kapoor", "Deepika Padukone", "Aditya Roy Kapur", "Kalki Koechlin"), hint: "2013 · A Manali trek and a wedding", answer: "Yeh Jawaani Hai Deewani", fact: "Bunny, Naina, Avi and Aditi." },
+          { clueType: "actors", clue: actors("Salman Khan", "Kareena Kapoor", "Nawazuddin Siddiqui"), hint: "2015 · Getting a lost girl home to Pakistan", answer: "Bajrangi Bhaijaan", fact: "Munni was played by Harshaali Malhotra." },
+          { clueType: "actors", clue: actors("Ranveer Singh", "Deepika Padukone", "Priyanka Chopra"), hint: "2015 · Sanjay Leela Bhansali period drama", answer: "Bajirao Mastani", fact: "“Pinga” had Deepika and Priyanka dancing together." },
+          { clueType: "actors", clue: actors("Ranveer Singh", "Priyanka Chopra", "Farhan Akhtar"), hint: "2015 · A dysfunctional Punjabi family on a Mediterranean cruise", answer: "Dil Dhadakne Do", fact: "The family dog, Pluto, narrates the film in Aamir Khan's voice." },
+          { clueType: "actors", clue: actors("Ayushmann Khurrana", "Tabu", "Radhika Apte"), hint: "2018 · A pianist who may or may not be blind", answer: "Andhadhun", fact: "Sriram Raghavan thriller. The rabbit still bothers people." },
+          { clueType: "actors", clue: actors("Ranveer Singh", "Alia Bhatt", "Siddhant Chaturvedi"), hint: "2019 · Dharavi rap scene", answer: "Gully Boy", fact: "“Apna time aayega!”" },
+          { clueType: "actors", clue: actors("Amitabh Bachchan", "Ranbir Kapoor", "Alia Bhatt", "Nagarjuna"), hint: "2022 · Astras and a fire-powered hero", answer: "Brahmāstra: Part One – Shiva", fact: "Ranbir and Alia married the same year it released." }
+      ]
+    }
   }
 ];
+
+/* Every section is played as two rounds, one per era; both share the section's timer setting. */
+const ROUNDS = PIC_SECTIONS.flatMap(({ eras, ...section }) =>
+  Object.entries(eras).map(([era, puzzles]) => ({
+    ...section,
+    id: `${section.id}-${era}`,
+    sectionId: section.id,
+    sectionTitle: section.title,
+    era: ERAS[era].name,
+    title: `${section.title} · ${ERAS[era].name}`,
+    subtitle: `${section.subtitle} ${ERAS[era].note}`,
+    sectionSubtitle: section.subtitle,
+    puzzles
+  }))
+);
 
 const DEMO = {
   icon: "🧪",
@@ -650,15 +703,15 @@ const DEMO = {
   endText: "That's the game! Press Esc and pick a round.",
   puzzles: [
     {
-      roundId: "movies",
+      roundId: "movies-recent",
       puzzle: { clueType: "emoji", clue: "🚂 👩 🤝 🧑", hint: "2007 · Shahid Kapoor & Kareena Kapoor meet on a train", answer: "Jab We Met", fact: "Geet and Aditya, from Mumbai to Bhatinda." }
     },
     {
-      roundId: "songs",
+      roundId: "songs-recent",
       puzzle: { clueType: "emoji", clue: "🇮🇳 👧 💃", hint: "2008 · Priyanka Chopra in Miami", answer: "“Desi Girl” (Dostana)", fact: "Abhishek Bachchan and John Abraham pretend to be a couple to rent a flat." }
     },
     {
-      roundId: "actors",
+      roundId: "actors-recent",
       puzzle: { clueType: "actors", clue: actors("Aamir Khan", "Kajol"), hint: "2006 · Kashmir, and a blind poet who falls for a tour guide", answer: "Fanaa", fact: "Kajol's comeback film after a five-year break." }
     }
   ]
@@ -791,7 +844,7 @@ const QUIZ = [
 
 for (const [id, icon, title, subtitle, color, questions] of QUIZ) {
   ROUNDS.push({
-    id, icon, title, subtitle, color, game: "quiz",
+    id, icon, title, subtitle, color, game: "quiz", sectionId: id, sectionTitle: title,
     question: "",
     puzzles: questions.map(([question, options, hint, answer, extra]) => ({
       clueType: "quiz", question, options, hint, answer: options ? options[0] : answer, ...extra
@@ -804,11 +857,13 @@ const GAMES = {
   quiz: { icon: "🧠", title: "Quiz", button: "Play Quiz" }
 };
 const gameRounds = (game) => ROUNDS.filter((round) => (round.game || "pic") === game);
+/* One round per section, for lists that don't care about eras. */
+const gameSections = (game) => gameRounds(game).filter((round, i, all) => all.findIndex((other) => other.sectionId === round.sectionId) === i);
 
 /* Defaults; the host changes these on the setup screen. */
 const settings = {
   teams: ["Team 1", "Team 2"],
-  times: Object.fromEntries(ROUNDS.map((round) => [round.id, round.game === "quiz" ? 30 : 20])),
+  times: Object.fromEntries(ROUNDS.map((round) => [round.sectionId, round.game === "quiz" ? 30 : 20])),
   hint: 10,
   pass: 10,
   points: 10,
@@ -925,7 +980,7 @@ function demoDeck() {
     kind: "puzzle",
     round: roundById(roundId),
     puzzle,
-    label: `${DEMO.icon} Demo · ${roundById(roundId).title}`
+    label: `${DEMO.icon} Demo · ${roundById(roundId).sectionTitle}`
   }));
   return [{ kind: "title", round: DEMO }, ...numbered(slides), { kind: "end", round: DEMO }];
 }
@@ -970,7 +1025,7 @@ function renderGames() {
   const cards = Object.entries(GAMES).map(([id, game]) => {
     const card = el("div", "game");
     const list = el("ul");
-    gameRounds(id).forEach((round) => list.append(el("li", "", `${round.icon} ${round.title}`)));
+    gameSections(id).forEach((round) => list.append(el("li", "", `${round.icon} ${round.sectionTitle}`)));
     const resume = canResume(state.shows[id]);
     const play = el("button", "big-btn", resume ? "▶ Resume" : `${game.icon} ${game.button}`);
     play.id = `play-${id}`;
@@ -1051,7 +1106,7 @@ function enterSlide(index) {
   const slide = state.deck[index];
   if (slide.kind === "puzzle") {
     assignTurn(slide);
-    startTimer(settings.times[slide.round.id], "main");
+    startTimer(settings.times[slide.round.sectionId], "main");
   }
   renderSlide();
 }
@@ -1268,23 +1323,23 @@ function renderTitle(card, slide) {
 function sectionTimeField(round) {
   const label = el("label", "section-time", "⏱️ Seconds per question");
   const input = el("input");
-  Object.assign(input, { type: "number", min: 5, max: 600, value: settings.times[round.id] });
+  Object.assign(input, { type: "number", min: 5, max: 600, value: settings.times[round.sectionId] });
   input.addEventListener("input", () => {
     if (!input.checkValidity() || !input.value) return;
-    settings.times[round.id] = Number(input.value);
+    settings.times[round.sectionId] = Number(input.value);
     saveSettings();
   });
-  input.addEventListener("change", () => (input.value = settings.times[round.id]));
+  input.addEventListener("change", () => (input.value = settings.times[round.sectionId]));
   label.append(input);
   return label;
 }
 
 function ruleLines() {
-  const rounds = gameRounds(state.game);
+  const rounds = gameSections(state.game);
   const quiz = state.game === "quiz";
   return [
     ["🎯", "The host picks a section and plays all its questions, then picks the next one. Teams take turns."],
-    ["⏱️", rounds.map((round) => `${round.icon} ${settings.times[round.id]}s`).join("  ·  ") + " to answer."],
+    ["⏱️", rounds.map((round) => `${round.icon} ${settings.times[round.sectionId]}s`).join("  ·  ") + " to answer."],
     ["💡", `Stuck? Ask for a hint once and get ${settings.hint} more seconds${quiz ? ", but half the points." : ". No hints for memes."}`],
     ["⏭️", `Time's up? The next team gets ${settings.pass} seconds to steal it for ${quiz ? settings.quizSteal : settings.steal} points.`],
     quiz
@@ -1305,6 +1360,26 @@ function renderRules(card) {
   card.append(el("h2", "round-name", `${RULES.icon} ${RULES.title}`), list);
 }
 
+/* A section with eras gets one tile with a button for each era. */
+function eraTile(rounds) {
+  const [first] = rounds;
+  const tile = el("div", "round-tile section-tile");
+  tile.style.setProperty("--tile", first.color);
+  const hints = rounds.some((round) => round.puzzles.some((puzzle) => puzzle.hint)) ? `💡 Hint available (+${settings.hint}s)` : "No hints";
+  tile.append(el("span", "icon", first.icon), el("span", "name", first.sectionTitle), el("span", "sub", first.sectionSubtitle), el("span", "sub", hints));
+  const eras = el("div", "eras");
+  rounds.forEach((round) => {
+    const played = state.show.played.has(round.id);
+    const button = el("button", "era-btn");
+    button.append(el("strong", "", round.era), el("span", "count", played ? "✅ Played" : `${round.puzzles.length} questions`));
+    button.disabled = played;
+    button.addEventListener("click", () => pickSection(round));
+    eras.append(button);
+  });
+  tile.append(eras);
+  return tile;
+}
+
 function sectionTile(round) {
   const played = state.show.played.has(round.id);
   const hints = round.puzzles.some((puzzle) => puzzle.hint) ? `💡 Hint available (+${settings.hint}s)` : "No hints";
@@ -1318,7 +1393,10 @@ function sectionTile(round) {
 function renderSections(card) {
   card.classList.add("title-card");
   const grid = el("div", "rounds");
-  gameRounds(state.game).forEach((round) => grid.append(sectionTile(round)));
+  const rounds = gameRounds(state.game);
+  gameSections(state.game).forEach((section) =>
+    grid.append(section.era ? eraTile(rounds.filter((round) => round.sectionId === section.sectionId)) : sectionTile(section))
+  );
   const end = el("button", "big-btn", "🎉 End the show");
   end.addEventListener("click", endShow);
   const other = el("button", "ctrl", "🔁 Switch to Quiz");
@@ -1409,7 +1487,7 @@ function markCorrect() {
 }
 
 function hasBonus(slide) {
-  return ["songs", "memes"].includes(slide.round.id) || Boolean(slide.puzzle.bonus);
+  return ["songs", "memes"].includes(slide.round.sectionId) || Boolean(slide.puzzle.bonus);
 }
 
 function markBonus() {
@@ -1502,7 +1580,7 @@ function openSetup(game) {
   $("team-note").hidden = !locked;
   const timers = $("timer-fields");
   timers.querySelectorAll("label").forEach((node) => node.remove());
-  gameRounds(game).forEach((round) => timers.append(numberField(`time-${round.id}`, `${round.icon} ${round.title}`, settings.times[round.id], 5)));
+  gameSections(game).forEach((round) => timers.append(numberField(`time-${round.sectionId}`, `${round.icon} ${round.sectionTitle}`, settings.times[round.sectionId], 5)));
   const rules = $("rule-fields");
   rules.querySelectorAll("label").forEach((node) => node.remove());
   const unused = game === "quiz" ? ["steal"] : ["optionPoints", "quizSteal"];
@@ -1515,7 +1593,7 @@ function submitSetup(event) {
   event.preventDefault();
   renderTeamNames();
   settings.teams = [...$("team-names").querySelectorAll("input")].map((input, i) => input.value.trim() || `Team ${i + 1}`);
-  gameRounds(state.game).forEach((round) => (settings.times[round.id] = Number($(`time-${round.id}`).value)));
+  gameSections(state.game).forEach((round) => (settings.times[round.sectionId] = Number($(`time-${round.sectionId}`).value)));
   RULE_FIELDS.forEach(([key]) => $(`rule-${key}`) && (settings[key] = Number($(`rule-${key}`).value)));
   saveSettings();
   newShow();
