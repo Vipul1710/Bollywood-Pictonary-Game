@@ -1,15 +1,48 @@
-Bollywood Pictionary - host guide
+Pictionary & Quiz Night - host guide
 
-Open "Bollywood Pictionary.html" in Chrome (double-click). Works offline. Put it on the TV/projector.
+Open "index.html" in Chrome (double-click). Works offline. Put it on the TV/projector.
 Keep this file to yourself - it contains all the answers.
 
-Flow: Start the show -> House Rules -> 3 demo questions -> Lights, Camera... Action! -> Pick a section.
+GAMES
+Bollywood Pictionary (in English): Emoji -> Movie (15), Emoji -> Song (15), Name That Meme (20),
+Actor Combo -> Movie (23).
+Quiz (in Marathi): Mythology (24), Religion (16), Sports (18), Politics (15), Bollywood (15).
+
+FLOW
+Pick a game -> Setup (2 to 8 teams, seconds, points) -> Start game -> House Rules ->
+3 demo questions (Pictionary only, no points) -> Lights, Camera... Action! -> Pick a section.
 Ask the room which section to play, click it, and play all its questions. After the last one you
-return to the section page and that section shows as Played. Pick the next. "End the show" finishes.
+return to the section page and that section shows as Played. Pick the next. "End the show" finishes
+and shows the final scores.
+Teams and scores carry over from one game to the other.
 
-Sections: Emoji -> Movie (15), Emoji -> Song (15), Name That Meme (20), Actor Combo -> Movie (15).
-Timer: 20 s per question. Hint adds 10 s (not for memes). Time's up -> P gives the next team 10 s,
-once; if they miss, the answer shows.
+RULES (defaults - you can change the seconds and points in Setup)
+1. Teams take turns. The highlighted team on the scoreboard answers.
+2. Time: 20 s per question in Pictionary, 30 s in the Quiz.
+3. Hint: once per question, before time runs out. Adds 10 s. No hints for memes.
+   In the Quiz a hint halves the points (rounded up). In Pictionary it costs nothing.
+4. Time's up: press P and the next team gets 10 s to steal, once. If they miss, the answer shows.
+   In the Quiz, a wrong option also ends the turn, and P passes it on.
+5. No phones, no Googling. The host's decision is final.
 
-Keys: Space reveal / next   H hint   P pass   Left/Right move   F fullscreen   Esc home (then Resume)
-Reload the page for a fresh shuffle.
+POINTS
+                               Own turn    Steal
+Pictionary                     10          5
+Quiz, direct answer            10          3
+Quiz, 4 options                5           3
+Bonus (songs, memes, 1 quiz)   +5          +5
+
+SCORING
+Spoken answer is right: press C. It adds the points and shows the answer.
+Quiz options: click the team's choice. A right one scores by itself.
+Bonus answered too (film name, or a quiz bonus): press B.
+Mistake: press C or B again to undo, or use - / + on the scoreboard (5 points a click).
+
+KEYS
+Space reveal / next   C correct   B bonus   H hint   P pass (after time's up)
+Left/Right move   F fullscreen   Esc home (then Resume)
+
+GOOD TO KNOW
+"Restart questions" on the home screen gives a fresh shuffle and keeps the scores.
+"Reset scores and teams" clears both games. Use it to change teams.
+Reloading the page loses the scores and progress. Setup choices are remembered.
