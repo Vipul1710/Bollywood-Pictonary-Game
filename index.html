@@ -307,6 +307,11 @@
   .rounds { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
   @media (max-width: 600px) { .options { grid-template-columns: 1fr; } }
   .match { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; font-size: 1.3rem; }
+  .actor-name { font-size: clamp(1rem, 1.8vw, 1.6rem); font-weight: 800; color: var(--accent); padding: 8px; }
+  button.option:hover:not(:disabled) { border-color: var(--accent); }
+  button.option:disabled { cursor: default; }
+  .option.wrong { background: #8f2533; border-color: #ff6b6b; }
+  .wrong-note { font-size: clamp(1rem, 1.8vw, 1.4rem); font-weight: 700; color: #ff8a8a; margin: 0; }
 </style>
 </head>
 <body>
@@ -523,7 +528,15 @@ const ROUNDS = [
       { clueType: "actors", clue: actors("Akshay Kumar", "Vidya Balan", "Shiney Ahuja"), hint: "2007 · A haunted haveli and Manjulika", answer: "Bhool Bhulaiyaa", fact: "A remake of the Malayalam film Manichitrathazhu." },
       { clueType: "actors", clue: actors("Ayushmann Khurrana", "Tabu", "Radhika Apte"), hint: "2018 · A pianist who may or may not be blind", answer: "Andhadhun", fact: "Sriram Raghavan thriller. The rabbit still bothers people." },
       { clueType: "actors", clue: actors("Aamir Khan", "Kareena Kapoor", "Rani Mukerji"), hint: "2012 · A Mumbai cop investigates a late-night car crash", answer: "Talaash", fact: "Directed by Reema Kagti." },
-      { clueType: "actors", clue: actors("Amitabh Bachchan", "Ranbir Kapoor", "Alia Bhatt", "Nagarjuna"), hint: "2022 · Astras and a fire-powered hero", answer: "Brahmāstra: Part One – Shiva", fact: "Ranbir and Alia married the same year it released." }
+      { clueType: "actors", clue: actors("Amitabh Bachchan", "Ranbir Kapoor", "Alia Bhatt", "Nagarjuna"), hint: "2022 · Astras and a fire-powered hero", answer: "Brahmāstra: Part One – Shiva", fact: "Ranbir and Alia married the same year it released." },
+      { clueType: "actors", clue: actors("Amitabh Bachchan", "Jaya Bachchan", "Rekha"), hint: "1981 · Yash Chopra romance, Holi song “Rang Barse”", answer: "Silsila" },
+      { clueType: "actors", clue: actors("Dilip Kumar", "Amitabh Bachchan"), hint: "1982 · A police officer father against his son", answer: "Shakti" },
+      { clueType: "actors", clue: actors("Amitabh Bachchan", "Shashi Kapoor", "Smita Patil", "Parveen Babi"), hint: "1982 · “Pag ghunghroo baandh”", answer: "Namak Halaal" },
+      { clueType: "actors", clue: actors("Rishi Kapoor", "Kamal Haasan", "Dimple Kapadia"), hint: "1985 · A love triangle by the sea in Goa", answer: "Saagar" },
+      { clueType: "actors", clue: actors("Dilip Kumar", "Nutan", "Jackie Shroff"), hint: "1986 · A jailer trains three prisoners for a mission", answer: "Karma" },
+      { clueType: "actors", clue: actors("Rishi Kapoor", "Sridevi", "Vinod Khanna"), hint: "1989 · Yash Chopra love story, Sridevi in white", answer: "Chandni" },
+      { clueType: "actors", clue: actors("Salman Khan", "Bhagyashree"), hint: "1989 · Prem, Suman and a pigeon", answer: "Maine Pyar Kiya" },
+      { clueType: "actors", clue: actors("Rishi Kapoor", "Tina Munim", "Simi Garewal"), hint: "1980 · A reincarnation revenge story, “Om Shanti Om”", answer: "Karz" }
     ]
   }
 ];
@@ -575,90 +588,93 @@ const ACTION = {
  * the first one is correct (they are shuffled before being shown) and answer is omitted.
  */
 const QUIZ = [
-  ["mythology", "🏹", "Mythology", "Ramayana, Mahabharata and the Puranas.", "#ff7b54", [
-    ["Who wrote down the Mahabharata as Ved Vyasa dictated it?", ["Lord Ganesha", "Lord Hanuman", "Narada", "Lord Kartikeya"], "He has the head of an elephant"],
-    ["What is the name of Arjuna's bow?", ["Gandiva", "Pinaka", "Sharanga", "Kodanda"], "It starts with G"],
-    ["Which brother of Ravana slept for months at a time?", ["Kumbhakarna", "Vibhishana", "Meghnad", "Khara"], "His name is now used for anyone who oversleeps"],
-    ["Which herb did Hanuman go to fetch to revive Lakshmana?", ["Sanjeevani", "Tulsi", "Brahmi", "Ashwagandha"], "It means ‘life-giving’"],
-    ["Who was Lord Krishna's foster mother?", ["Yashoda", "Devaki", "Rohini", "Kunti"], "She lived in Gokul"],
-    ["What did Eklavya give Dronacharya as guru dakshina?", ["His right thumb", "His bow", "His earrings", "His armour"], "An archer needs it to shoot"],
-    ["How many days did the Kurukshetra war last?", ["18", "14", "21", "40"], "The Gita has the same number of chapters"],
-    ["Which is the vahana (vehicle) of Goddess Saraswati?", ["Swan", "Lion", "Owl", "Mouse"], "A white water bird"],
-    ["Who was Abhimanyu's mother?", ["Subhadra", "Draupadi", "Uttara", "Chitrangada"], "She was Krishna's sister"],
-    ["What is the bridge to Lanka built by the vanara army called?", null, "It carries the name of the prince they served", "Ram Setu"],
-    ["Who was Lord Rama's mother?", null, "King Dasharatha's eldest queen", "Kausalya"],
-    ["Name all five Pandavas.", null, "Three were Kunti's sons and two were Madri's", "Yudhishthira, Bhima, Arjuna, Nakula and Sahadeva"],
-    ["Which mountain was the churning rod during the Samudra Manthan?", null, "It starts with M, and it is not Meru", "Mount Mandara"],
-    ["To whom did Karna give away his armour and earrings?", null, "The king of the devas, in disguise", "Indra"],
-    ["Which sage composed the original Sanskrit Ramayana?", null, "He is called the Adi Kavi, the first poet", "Valmiki"]
+  ["mythology", "🏹", "पुराणकथा", "रामायण, महाभारत आणि पुराणे.", "#ff7b54", [
+    ["हिरण्यकश्यपूचा पुत्र आणि भगवान विष्णूंचा परमभक्त कोण होता?", null, "होळीच्या कथेतील बालक", "प्रल्हाद"],
+    ["भगवान शिवांनी हलाहल विष प्राशन केल्यामुळे त्यांना कोणत्या नावाने ओळखले जाते?", null, "त्यांच्या कंठाच्या रंगावरून", "नीलकंठ"],
+    ["वामन अवतारात भगवान विष्णूंनी राजा बळीकडे किती पावलांची भूमी मागितली?", null, "पाचपेक्षा कमी", "तीन पावले"],
+    ["देवी दुर्गेने कोणत्या असुराचा वध केला?", null, "रेड्याचे रूप घेणारा", "महिषासुर"],
+    ["कर्णाच्या आईचे नाव काय होते?", null, "पांडवांचीही आई", "कुंती"],
+    ["हनुमानाला त्याच्या शक्तींची आठवण कोणी करून दिली?", null, "वानरसेनेतील वयोवृद्ध अस्वलराज", "जांबुवंत"],
+    ["रावणाच्या पुष्पक विमानाचा मूळ मालक कोण होता?", null, "धनाचा देव", "कुबेर"],
+    ["लक्ष्मणाच्या पत्नीचे नाव काय होते?", null, "सीतेची बहीण", "उर्मिला"],
+    ["भगवान विष्णूंच्या कोणत्या अवताराने पृथ्वीला समुद्रातून बाहेर काढले?", null, "दशावतारातील तिसरा अवतार", "वराह अवतार"],
+    ["भीष्म पितामहांचे मूळ नाव काय होते?", ["देवव्रत", "देवदत्त", "चित्रांगद", "विचित्रवीर्य"], "नावाची सुरुवात ‘देव’ ने होते", ""],
+    ["कर्णाला दिव्य अस्त्रविद्या कोणी शिकवली होती?", ["भगवान परशुराम", "द्रोणाचार्य", "कृपाचार्य", "वसिष्ठ ऋषी"], "हातात परशू धारण करणारे", ""],
+    ["रामसेतूच्या बांधकामात प्रमुख भूमिका कोणी बजावली?", ["नल", "अंगद", "सुग्रीव", "जांबुवंत"], "विश्वकर्म्याचा पुत्र, दोन अक्षरी नाव", ""],
+    ["भगवान श्रीकृष्णांचे गुरु कोण होते?", ["सांदीपनी ऋषी", "गर्ग ऋषी", "वसिष्ठ ऋषी", "विश्वामित्र"], "त्यांचा आश्रम उज्जैनमध्ये होता", ""],
+    ["अर्जुनाच्या शंखाचे नाव काय होते?", ["देवदत्त", "पांचजन्य", "पौंड्र", "अनंतविजय"], "नावाचा अर्थ ‘देवाने दिलेला’", ""],
+    ["समुद्रमंथनातून अमृतकलश घेऊन कोण प्रकट झाले?", ["भगवान धन्वंतरी", "अश्विनीकुमार", "इंद्रदेव", "चंद्रदेव"], "आयुर्वेदाचे देव", ""],
+    ["राजा परीक्षिताला श्रीमद्भागवत कथा कोणी सांगितली?", ["शुकदेव ऋषी", "वेदव्यास", "नारद मुनी", "वैशंपायन"], "वेदव्यासांचे पुत्र", ""],
+    ["गरुडाच्या आईचे नाव काय होते?", ["विनता", "कद्रू", "अदिती", "दिती"], "कश्यप ऋषींची पत्नी, नाव ‘वि’ ने सुरू होते", ""],
+    ["राजा बळीच्या वडिलांचे नाव काय होते?", ["विरोचन", "प्रल्हाद", "हिरण्याक्ष", "बाणासुर"], "प्रल्हादाचा पुत्र", ""]
   ]],
-  ["religion", "🛕", "Religion", "India's faiths, places of worship and traditions.", "#80ed99", [
-    ["In which city is the Golden Temple?", ["Amritsar", "Patiala", "Ludhiana", "Anandpur Sahib"], "It is near the Wagah border"],
-    ["Who was the founder of Sikhism?", ["Guru Nanak Dev Ji", "Guru Gobind Singh Ji", "Guru Arjan Dev Ji", "Guru Tegh Bahadur Ji"], "The first of the ten Gurus"],
-    ["Where did Gautama Buddha attain enlightenment?", ["Bodh Gaya", "Sarnath", "Lumbini", "Kushinagar"], "It is in Bihar"],
-    ["Who was the 24th Tirthankara of Jainism?", ["Mahavira", "Rishabhanatha", "Parshvanatha", "Neminatha"], "His name means ‘great hero’"],
-    ["The Ajmer Sharif Dargah is the shrine of which Sufi saint?", ["Khwaja Moinuddin Chishti", "Nizamuddin Auliya", "Salim Chishti", "Haji Ali"], "He is also called Gharib Nawaz"],
-    ["In which state is the Velankanni shrine of Our Lady of Good Health?", ["Tamil Nadu", "Goa", "Kerala", "Karnataka"], "Its capital is Chennai"],
-    ["What is a Parsi place of worship called?", ["Fire Temple (Agiary)", "Synagogue", "Gurdwara", "Derasar"], "A flame is kept burning there"],
-    ["Which of the Char Dham is in the east of India?", ["Puri", "Badrinath", "Dwarka", "Rameswaram"], "Famous for its Rath Yatra"],
-    ["Where did the Buddha give his first sermon?", ["Sarnath", "Bodh Gaya", "Rajgir", "Vaishali"], "It is near Varanasi"],
-    ["What is the holy scripture of the Sikhs called?", null, "It is honoured as the living Guru", "Guru Granth Sahib"],
-    ["Which festival marks the end of the month of Ramzan?", null, "Sewaiyan are a favourite that day", "Eid al-Fitr"],
-    ["Whose remains are kept at the Basilica of Bom Jesus in Goa?", null, "A missionary; many colleges are named after him", "St. Francis Xavier"],
-    ["What is the free community kitchen of a gurdwara called?", null, "Starts with L", "Langar"],
-    ["Name the four cities that host the Kumbh Mela.", null, "They are in UP, Uttarakhand, MP and Maharashtra", "Prayagraj, Haridwar, Ujjain and Nashik"],
-    ["How many Jyotirlingas of Lord Shiva are there?", null, "Same as the months in a year", "12"]
+  ["religion", "🛕", "धर्म", "भारतातील धर्म, प्रार्थनास्थळे आणि परंपरा.", "#80ed99", [
+    ["सुवर्ण मंदिर कोणत्या शहरात आहे?", ["अमृतसर", "पतियाळा", "लुधियाना", "आनंदपूर साहिब"], "वाघा सीमेजवळ", ""],
+    ["शीख धर्माचे संस्थापक कोण होते?", ["गुरु नानक देवजी", "गुरु गोविंद सिंगजी", "गुरु अर्जन देवजी", "गुरु तेग बहादूरजी"], "दहा गुरूंपैकी पहिले", ""],
+    ["गौतम बुद्धांना ज्ञानप्राप्ती कोठे झाली?", ["बोधगया", "सारनाथ", "लुंबिनी", "कुशीनगर"], "बिहारमध्ये आहे", ""],
+    ["जैन धर्माचे २४ वे तीर्थंकर कोण होते?", ["भगवान महावीर", "ऋषभनाथ", "पार्श्वनाथ", "नेमिनाथ"], "नावाचा अर्थ ‘महान वीर’", ""],
+    ["अजमेर शरीफ दर्गा कोणत्या सूफी संताचा आहे?", ["ख्वाजा मोइनुद्दीन चिश्ती", "निजामुद्दीन औलिया", "सलीम चिश्ती", "हाजी अली"], "त्यांना ‘गरीब नवाज’ म्हणतात", ""],
+    ["वेलंकणी माता चर्च कोणत्या राज्यात आहे?", ["तामिळनाडू", "गोवा", "केरळ", "कर्नाटक"], "या राज्याची राजधानी चेन्नई", ""],
+    ["पारशी लोकांच्या प्रार्थनास्थळाला काय म्हणतात?", ["अग्यारी", "सिनेगॉग", "गुरुद्वारा", "देरासर"], "तेथे पवित्र अग्नी तेवत असतो", ""],
+    ["चार धामांपैकी भारताच्या पूर्वेला कोणते धाम आहे?", ["पुरी", "बद्रीनाथ", "द्वारका", "रामेश्वरम"], "रथयात्रेसाठी प्रसिद्ध", ""],
+    ["बुद्धांनी पहिले प्रवचन कोठे दिले?", ["सारनाथ", "बोधगया", "राजगीर", "वैशाली"], "वाराणसीजवळ", ""],
+    ["शिखांच्या पवित्र धर्मग्रंथाचे नाव काय?", null, "त्याला जिवंत गुरु मानतात", "गुरु ग्रंथ साहिब"],
+    ["रमजान महिन्याच्या शेवटी कोणता सण साजरा करतात?", null, "या दिवशी शेवया आवडीने खातात", "ईद-उल-फित्र (रमजान ईद)"],
+    ["गोव्यातील बॉम जीजस बॅसिलिकामध्ये कोणाचे अवशेष ठेवले आहेत?", null, "एक धर्मप्रसारक; त्यांच्या नावाने अनेक महाविद्यालये आहेत", "संत फ्रान्सिस झेवियर"],
+    ["गुरुद्वारातील मोफत सामुदायिक भोजनाला काय म्हणतात?", null, "‘ल’ ने सुरुवात", "लंगर"],
+    ["कुंभमेळा भरणारी चार शहरे कोणती?", null, "उत्तर प्रदेश, उत्तराखंड, मध्य प्रदेश आणि महाराष्ट्रात", "प्रयागराज, हरिद्वार, उज्जैन आणि नाशिक"],
+    ["भगवान शिवांची एकूण किती ज्योतिर्लिंगे आहेत?", null, "वर्षातील महिन्यांइतकी", "१२"]
   ]],
-  ["sports", "🏏", "Sports", "Indian champions, records and games.", "#4cc9f0", [
-    ["Who captained India to the 1983 Cricket World Cup?", ["Kapil Dev", "Sunil Gavaskar", "Mohinder Amarnath", "Dilip Vengsarkar"], "A famous all-rounder from Haryana"],
-    ["Neeraj Chopra is a champion in which event?", ["Javelin throw", "Shot put", "Discus throw", "Hammer throw"], "He throws something like a spear"],
-    ["National Sports Day marks whose birth anniversary?", ["Major Dhyan Chand", "Milkha Singh", "K. D. Jadhav", "Kapil Dev"], "The wizard of hockey"],
-    ["P. V. Sindhu is famous for which sport?", ["Badminton", "Tennis", "Table tennis", "Squash"], "It uses a shuttlecock"],
-    ["Who became India's first chess Grandmaster?", ["Viswanathan Anand", "Pentala Harikrishna", "Koneru Humpy", "Dibyendu Barua"], "A five-time world champion"],
-    ["Who was the first Indian woman to win an Olympic medal?", ["Karnam Malleswari", "Mary Kom", "P. T. Usha", "Saina Nehwal"], "A weightlifter, at Sydney 2000"],
-    ["Who hit the winning six in the 2011 Cricket World Cup final?", ["M. S. Dhoni", "Yuvraj Singh", "Gautam Gambhir", "Virat Kohli"], "The captain himself"],
-    ["The Ranji Trophy is played in which sport?", ["Cricket", "Hockey", "Football", "Kabaddi"], "It uses a bat"],
-    ["Who was nicknamed the ‘Payyoli Express’?", ["P. T. Usha", "Anju Bobby George", "Hima Das", "Shiny Wilson"], "A sprint legend from Kerala"],
-    ["Who won India's first individual Olympic gold medal?", null, "A shooter, at Beijing 2008", "Abhinav Bindra"],
-    ["How many players from one kabaddi team are on the court at the start?", null, "More than five, fewer than nine", "7"],
-    ["In 2024, who became the youngest undisputed World Chess Champion?", null, "A teenager from Chennai", "D. Gukesh"],
-    ["Who won independent India's first individual Olympic medal, in 1952?", null, "A wrestler from Maharashtra", "K. D. Jadhav"],
-    ["The Santosh Trophy is associated with which sport?", null, "Played with the feet", "Football"],
-    ["How many international centuries did Sachin Tendulkar score?", null, "A very round number", "100"]
+  ["sports", "🏏", "खेळ", "भारतीय खेळाडू, विक्रम आणि खेळ.", "#4cc9f0", [
+    ["१९८३ च्या क्रिकेट विश्वचषकात भारताचा कर्णधार कोण होता?", ["कपिल देव", "सुनील गावस्कर", "मोहिंदर अमरनाथ", "दिलीप वेंगसरकर"], "हरियाणाचे प्रसिद्ध अष्टपैलू", ""],
+    ["नीरज चोप्रा कोणत्या खेळप्रकारासाठी प्रसिद्ध आहे?", ["भालाफेक", "गोळाफेक", "थाळीफेक", "हातोडाफेक"], "भाल्यासारखी वस्तू फेकतात", ""],
+    ["राष्ट्रीय क्रीडा दिन कोणाच्या जयंतीनिमित्त साजरा करतात?", ["मेजर ध्यानचंद", "मिल्खा सिंग", "खाशाबा जाधव", "कपिल देव"], "हॉकीचे जादूगार", ""],
+    ["पी. व्ही. सिंधू कोणत्या खेळासाठी प्रसिद्ध आहे?", ["बॅडमिंटन", "टेनिस", "टेबल टेनिस", "स्क्वॉश"], "यात शटलकॉक वापरतात", ""],
+    ["भारताचे पहिले बुद्धिबळ ग्रँडमास्टर कोण?", ["विश्वनाथन आनंद", "पेंटाला हरिकृष्ण", "कोनेरू हम्पी", "दिब्येंदू बरुआ"], "पाच वेळा विश्वविजेते", ""],
+    ["ऑलिंपिक पदक जिंकणारी पहिली भारतीय महिला कोण?", ["कर्णम मल्लेश्वरी", "मेरी कोम", "पी. टी. उषा", "सायना नेहवाल"], "वेटलिफ्टर, सिडनी २०००", ""],
+    ["२०११ च्या विश्वचषक अंतिम सामन्यात विजयी षटकार कोणी मारला?", ["महेंद्रसिंग धोनी", "युवराज सिंग", "गौतम गंभीर", "विराट कोहली"], "स्वतः कर्णधार", ""],
+    ["रणजी करंडक कोणत्या खेळाशी संबंधित आहे?", ["क्रिकेट", "हॉकी", "फुटबॉल", "कबड्डी"], "यात बॅट वापरतात", ""],
+    ["‘पय्योली एक्स्प्रेस’ या टोपणनावाने कोण ओळखले जाते?", ["पी. टी. उषा", "अंजू बॉबी जॉर्ज", "हिमा दास", "शायनी विल्सन"], "केरळची प्रसिद्ध धावपटू", ""],
+    ["भारताला पहिले वैयक्तिक ऑलिंपिक सुवर्णपदक कोणी मिळवून दिले?", null, "नेमबाज, बीजिंग २००८", "अभिनव बिंद्रा"],
+    ["कबड्डीच्या एका संघाचे किती खेळाडू मैदानात असतात?", null, "पाचपेक्षा जास्त, नऊपेक्षा कमी", "७"],
+    ["२०२४ मध्ये सर्वात तरुण निर्विवाद बुद्धिबळ विश्वविजेता कोण ठरला?", null, "चेन्नईचा युवक", "डी. गुकेश"],
+    ["१९५२ मध्ये स्वतंत्र भारताला पहिले वैयक्तिक ऑलिंपिक पदक कोणी मिळवून दिले?", null, "महाराष्ट्राचे कुस्तीपटू", "खाशाबा जाधव"],
+    ["संतोष ट्रॉफी कोणत्या खेळाशी संबंधित आहे?", null, "पायाने खेळला जाणारा", "फुटबॉल"],
+    ["सचिन तेंडुलकरने एकूण किती आंतरराष्ट्रीय शतके केली?", null, "एक पूर्णांकी मोठा आकडा", "१००"]
   ]],
-  ["politics", "🏛️", "Politics", "The Constitution, Parliament and Indian history.", "#f4d35e", [
-    ["Who was the first Prime Minister of India?", ["Jawaharlal Nehru", "Sardar Patel", "Rajendra Prasad", "B. R. Ambedkar"], "Children's Day is on his birthday"],
-    ["Who was the first President of India?", ["Dr. Rajendra Prasad", "Dr. S. Radhakrishnan", "Jawaharlal Nehru", "Dr. Zakir Husain"], "He also presided over the Constituent Assembly"],
-    ["Who chaired the Drafting Committee of the Constitution?", ["Dr. B. R. Ambedkar", "Dr. Rajendra Prasad", "Jawaharlal Nehru", "Sardar Patel"], "Popularly called Babasaheb"],
-    ["What is the minimum voting age in India?", ["18", "16", "21", "25"], "The age you legally become an adult"],
-    ["When did the Constitution of India come into force?", ["26 January 1950", "15 August 1947", "26 November 1949", "2 October 1950"], "We celebrate it with a parade"],
-    ["How many Lok Sabha constituencies voted in the 2024 general election?", ["543", "500", "550", "600"], "Between 540 and 550"],
-    ["What is the upper house of India's Parliament called?", ["Rajya Sabha", "Lok Sabha", "Vidhan Sabha", "Vidhan Parishad"], "The Council of States"],
-    ["Who is the ex officio Chairman of the Rajya Sabha?", ["Vice-President", "President", "Prime Minister", "Lok Sabha Speaker"], "The second-highest constitutional office"],
-    ["On a voting machine, what does NOTA stand for?", ["None of the Above", "No Other Than Allowed", "National Option to Abstain", "Not on the Agenda"], "Used when you like no candidate"],
-    ["Who was India's first woman Prime Minister?", null, "Nehru's daughter", "Indira Gandhi"],
-    ["Who is known as the ‘Iron Man of India’?", null, "The Statue of Unity honours him", "Sardar Vallabhbhai Patel"],
-    ["What is the minimum age to contest a Lok Sabha election?", null, "A silver jubilee number", "25"],
-    ["Who was the first woman President of India?", null, "She took office in 2007", "Pratibha Patil"],
-    ["Which constitutional amendment lowered the voting age from 21 to 18?", null, "A number in the early sixties", "61st Amendment"],
-    ["Who gave the slogan ‘Jai Jawan Jai Kisan’?", null, "India's second Prime Minister", "Lal Bahadur Shastri"]
+  ["politics", "🏛️", "राजकारण", "संविधान, संसद आणि भारताचा इतिहास.", "#f4d35e", [
+    ["भारताचे पहिले पंतप्रधान कोण होते?", ["पंडित जवाहरलाल नेहरू", "सरदार पटेल", "डॉ. राजेंद्र प्रसाद", "डॉ. बाबासाहेब आंबेडकर"], "त्यांच्या जयंतीला बालदिन", ""],
+    ["भारताचे पहिले राष्ट्रपती कोण होते?", ["डॉ. राजेंद्र प्रसाद", "डॉ. एस. राधाकृष्णन", "पंडित जवाहरलाल नेहरू", "डॉ. झाकीर हुसेन"], "संविधान सभेचे अध्यक्षही होते", ""],
+    ["संविधानाच्या मसुदा समितीचे अध्यक्ष कोण होते?", ["डॉ. बाबासाहेब आंबेडकर", "डॉ. राजेंद्र प्रसाद", "पंडित जवाहरलाल नेहरू", "सरदार पटेल"], "त्यांना बाबासाहेब म्हणतात", ""],
+    ["भारतात मतदानासाठी किमान वय किती?", ["१८", "१६", "२१", "२५"], "कायद्याने प्रौढ होण्याचे वय", ""],
+    ["भारताचे संविधान केव्हा अमलात आले?", ["२६ जानेवारी १९५०", "१५ ऑगस्ट १९४७", "२६ नोव्हेंबर १९४९", "२ ऑक्टोबर १९५०"], "या दिवशी संचलन होते", ""],
+    ["२०२४ च्या सार्वत्रिक निवडणुकीत लोकसभेचे किती मतदारसंघ होते?", ["५४३", "५००", "५५०", "६००"], "५४० ते ५५० दरम्यान", ""],
+    ["भारतीय संसदेच्या वरिष्ठ सभागृहाला काय म्हणतात?", ["राज्यसभा", "लोकसभा", "विधानसभा", "विधान परिषद"], "राज्यांची परिषद", ""],
+    ["राज्यसभेचे पदसिद्ध सभापती कोण असतात?", ["उपराष्ट्रपती", "राष्ट्रपती", "पंतप्रधान", "लोकसभा अध्यक्ष"], "दुसरे सर्वोच्च घटनात्मक पद", ""],
+    ["मतदान यंत्रावरील ‘NOTA’ चा अर्थ काय?", ["वरीलपैकी कोणीही नाही", "फक्त एकच मत", "मतदान रद्द करा", "पुन्हा मतदान घ्या"], "एकही उमेदवार पसंत नसेल तेव्हा", ""],
+    ["भारताच्या पहिल्या महिला पंतप्रधान कोण?", null, "नेहरूंची कन्या", "इंदिरा गांधी"],
+    ["‘भारताचे लोहपुरुष’ म्हणून कोणाला ओळखतात?", null, "स्टॅच्यू ऑफ युनिटी त्यांचा आहे", "सरदार वल्लभभाई पटेल"],
+    ["लोकसभा निवडणूक लढवण्यासाठी किमान वय किती?", null, "रौप्य महोत्सवी आकडा", "२५"],
+    ["भारताच्या पहिल्या महिला राष्ट्रपती कोण?", null, "२००७ मध्ये पदभार स्वीकारला", "प्रतिभा पाटील"],
+    ["मतदानाचे वय २१ वरून १८ करणारी घटनादुरुस्ती कोणती?", null, "साठीच्या सुरुवातीचा क्रमांक", "६१ वी घटनादुरुस्ती"],
+    ["‘जय जवान जय किसान’ ही घोषणा कोणी दिली?", null, "भारताचे दुसरे पंतप्रधान", "लाल बहादूर शास्त्री"]
   ]],
-  ["cinema", "🎥", "Bollywood", "Stars, classics and film history.", "#ff8fab", [
-    ["Gabbar Singh is the villain of which film?", ["Sholay", "Deewaar", "Don", "Zanjeer"], "Jai and Veeru"],
-    ["Who played Mogambo in Mr. India?", ["Amrish Puri", "Amjad Khan", "Prem Chopra", "Pran"], "He also played Simran's father in DDLJ"],
-    ["Which actor is often called ‘King Khan’?", ["Shah Rukh Khan", "Salman Khan", "Aamir Khan", "Saif Ali Khan"], "He lives in Mannat"],
-    ["Which was India's first full-length feature film?", ["Raja Harishchandra", "Alam Ara", "Mother India", "Kisan Kanya"], "A silent film by Dadasaheb Phalke"],
-    ["Which was India's first talkie (film with sound)?", ["Alam Ara", "Raja Harishchandra", "Achhut Kanya", "Devdas"], "Released in 1931"],
-    ["Which singer is Lata Mangeshkar's sister?", ["Asha Bhosle", "Usha Uthup", "Kavita Krishnamurthy", "Alka Yagnik"], "She sang ‘Dum Maro Dum’"],
-    ["Who won two Oscars for the music of Slumdog Millionaire?", ["A. R. Rahman", "Pritam", "Shankar Mahadevan", "Anu Malik"], "The Mozart of Madras"],
-    ["What is Aamir Khan's character called in 3 Idiots?", ["Rancho", "Raju", "Farhan", "Chatur"], "Short for Ranchhoddas"],
-    ["Which actress is known as the ‘Dream Girl’?", ["Hema Malini", "Rekha", "Madhubala", "Sridevi"], "She played Basanti"],
-    ["Which actor is popularly called ‘Big B’?", null, "Host of Kaun Banega Crorepati", "Amitabh Bachchan"],
-    ["Who directed Sholay?", null, "His surname is Sippy", "Ramesh Sippy"],
-    ["What is India's highest award in cinema?", null, "Named after the father of Indian cinema", "Dadasaheb Phalke Award"],
-    ["In which film does Anil Kapoor become Chief Minister for a day?", null, "A one-word title meaning ‘hero’", "Nayak"],
-    ["Who played Anarkali in Mughal-e-Azam?", null, "Her name starts with ‘Madhu’", "Madhubala"],
-    ["What is the name of the village in Lagaan?", null, "Starts with Ch", "Champaner"]
+  ["cinema", "🎥", "बॉलिवूड", "कलाकार, गाजलेले चित्रपट आणि चित्रपट इतिहास.", "#ff8fab", [
+    ["गब्बर सिंग हा खलनायक कोणत्या चित्रपटात आहे?", ["शोले", "दीवार", "डॉन", "जंजीर"], "जय आणि वीरू", ""],
+    ["‘मिस्टर इंडिया’मध्ये मोगॅम्बोची भूमिका कोणी केली?", ["अमरीश पुरी", "अमजद खान", "प्रेम चोप्रा", "प्राण"], "DDLJ मधील सिमरनचे वडीलही तेच", ""],
+    ["‘किंग खान’ म्हणून कोणता अभिनेता ओळखला जातो?", ["शाहरुख खान", "सलमान खान", "आमिर खान", "सैफ अली खान"], "त्यांच्या बंगल्याचे नाव ‘मन्नत’", ""],
+    ["भारतातील पहिला पूर्ण लांबीचा चित्रपट कोणता?", ["राजा हरिश्चंद्र", "आलम आरा", "मदर इंडिया", "किसान कन्या"], "दादासाहेब फाळके यांचा मूकपट", ""],
+    ["भारतातील पहिला बोलपट कोणता?", ["आलम आरा", "राजा हरिश्चंद्र", "अछूत कन्या", "देवदास"], "१९३१ मध्ये प्रदर्शित", ""],
+    ["लता मंगेशकर यांची गायिका बहीण कोण?", ["आशा भोसले", "उषा उथुप", "कविता कृष्णमूर्ती", "अलका याज्ञिक"], "‘दम मारो दम’ गाणाऱ्या", ""],
+    ["‘स्लमडॉग मिलियनेअर’च्या संगीतासाठी दोन ऑस्कर कोणी जिंकले?", ["ए. आर. रहमान", "प्रीतम", "शंकर महादेवन", "अनु मलिक"], "‘मद्रासचा मोझार्ट’", ""],
+    ["‘३ इडियट्स’मध्ये आमिर खानच्या पात्राचे नाव काय?", ["रँचो", "राजू", "फरहान", "चतुर"], "रणछोडदासचे लघुरूप", ""],
+    ["‘ड्रीम गर्ल’ म्हणून कोणती अभिनेत्री ओळखली जाते?", ["हेमा मालिनी", "रेखा", "मधुबाला", "श्रीदेवी"], "शोलेतील बसंती", ""],
+    ["‘बिग बी’ म्हणून कोणता अभिनेता ओळखला जातो?", null, "कौन बनेगा करोडपतीचे सूत्रसंचालक", "अमिताभ बच्चन"],
+    ["‘शोले’ चित्रपटाचे दिग्दर्शक कोण?", null, "आडनाव सिप्पी", "रमेश सिप्पी"],
+    ["भारतीय चित्रपटसृष्टीतील सर्वोच्च पुरस्कार कोणता?", null, "भारतीय चित्रपटाच्या जनकांच्या नावाने", "दादासाहेब फाळके पुरस्कार"],
+    ["कोणत्या चित्रपटात अनिल कपूर एका दिवसाचा मुख्यमंत्री होतो?", null, "एका शब्दाचे नाव, अर्थ ‘हिरो’", "नायक"],
+    ["‘मुघल-ए-आझम’मध्ये अनारकलीची भूमिका कोणी केली?", null, "नाव ‘मधु’ ने सुरू होते", "मधुबाला"],
+    ["‘लगान’मधील गावाचे नाव काय?", null, "‘च’ ने सुरुवात", "चंपानेर"]
   ]]
 ];
 
@@ -708,7 +724,7 @@ const RULE_FIELDS = [
   ["bonus", "Bonus points for naming the film", 0]
 ];
 
-const state = { deck: [], index: 0, hintShown: false, revealed: false, timer: null, show: null, shows: {}, game: "pic", match: null };
+const state = { deck: [], index: 0, hintShown: false, revealed: false, timer: null, show: null, shows: {}, game: "pic", match: null, wrong: [], wrongNow: false };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, className, text) {
@@ -773,13 +789,13 @@ function pickSection(round) {
   const { order, played } = state.show;
   if (played.has(round.id)) return;
   const puzzles = order.get(round.id);
-  const heading = `Section ${played.size + 1} of ${gameRounds(state.game).length}`;
+  const heading = tr(`Section ${played.size + 1} of ${gameRounds(state.game).length}`, `विभाग ${played.size + 1} / ${gameRounds(state.game).length}`);
   const slides = puzzles.map((puzzle, i) => ({
     kind: "puzzle",
     round,
     puzzle,
     label: `${round.icon} ${round.title}`,
-    progressText: `Question ${i + 1} of ${puzzles.length}`
+    progressText: tr(`Question ${i + 1} of ${puzzles.length}`, `प्रश्न ${i + 1} / ${puzzles.length}`)
   }));
   openFromBoard([{ kind: "title", round, heading }, ...slides].map((slide) => ({ ...slide, section: round.id })));
 }
@@ -918,6 +934,8 @@ function enterSlide(index) {
   state.hintShown = false;
   state.revealed = false;
   state.timer = null;
+  state.wrong = [];
+  state.wrongNow = false;
   if (state.deck[index].kind === "sections") state.deck.length = index + 1;
   const slide = state.deck[index];
   if (slide.kind === "puzzle") {
@@ -956,6 +974,15 @@ function isTimeUp() {
   return Boolean(state.timer && state.timer.expired && !state.revealed);
 }
 
+/* The quiz is shown in Marathi; Pictionary stays in English. */
+function isQuiz() {
+  return currentSlide().round.game === "quiz" || (inShow() && state.show.game === "quiz");
+}
+
+function tr(english, marathi) {
+  return isQuiz() ? marathi : english;
+}
+
 function currentSlide() {
   return state.deck[state.index];
 }
@@ -966,7 +993,7 @@ function updateTimerDisplay() {
   badge.classList.toggle("idle", !running);
   if (!running) return;
   const left = secondsLeft();
-  $("timer-label").textContent = state.timer.phase === "pass" ? "Next team" : "Time";
+  $("timer-label").textContent = state.timer.phase === "pass" ? tr("Next team", "पुढचा संघ") : tr("Time", "वेळ");
   $("timer-count").textContent = left;
   badge.classList.toggle("urgent", left <= 5);
 }
@@ -1036,7 +1063,7 @@ function renderActor(actor) {
     img.addEventListener("error", () => frame.replaceChildren(el("span", "actor-initials", initials(actor.name))));
     frame.append(img);
   } else {
-    frame.append(el("span", "actor-initials", initials(actor.name)));
+    frame.append(el("span", "actor-name", actor.name));
   }
   card.append(frame);
   return card;
@@ -1059,30 +1086,54 @@ function renderClue(puzzle) {
 }
 
 function renderQuiz(puzzle) {
-  if (!puzzle.options) return el("div", "direct", "🎤 No options. Answer directly!");
+  if (!puzzle.options) return el("div", "direct", "🎤 पर्याय नाहीत. थेट उत्तर द्या!");
   puzzle.choices = puzzle.choices || shuffled(puzzle.options);
   const grid = el("div", "options");
   puzzle.choices.forEach((choice, i) => {
-    const right = state.revealed && choice === puzzle.answer;
-    grid.append(el("div", right ? "option right" : "option", `${"ABCD"[i]}. ${choice}`));
+    const option = el("button", "option", `${"अबकड"[i]}. ${choice}`);
+    const wrong = state.wrong.includes(choice);
+    if (wrong) option.classList.add("wrong");
+    if (state.revealed && choice === puzzle.answer) option.classList.add("right");
+    option.disabled = state.revealed || wrong || state.wrongNow;
+    option.addEventListener("click", () => pickOption(choice));
+    grid.append(option);
   });
   return grid;
+}
+
+/* A right pick scores at once; a wrong one lets the host pass, or reveals after a pass. */
+function pickOption(choice) {
+  if (state.revealed || isTimeUp()) return;
+  stopTimer();
+  if (choice === currentSlide().puzzle.answer) {
+    const record = currentRecord();
+    if (record && !record.correct) award("correct", worth(currentSlide(), record));
+    state.revealed = true;
+  } else {
+    state.wrong.push(choice);
+    state.wrongNow = true;
+    if (state.timer.phase === "main") state.timer.expired = true;
+    else state.revealed = true;
+    playBuzzer();
+  }
+  renderSlide();
 }
 
 function renderTimesUp(card) {
   const box = el("div", "times-up");
   box.append(
     el("div", "times-up-icon", "⏰"),
-    el("h2", "times-up-title", "Time's up!"),
-    el("p", "times-up-sub", `P: next team gets ${settings.pass} seconds  ·  Space: reveal the answer`)
+    el("h2", "times-up-title", tr("Time's up!", "वेळ संपली!")),
+    el("p", "times-up-sub", tr(`P: next team gets ${settings.pass} seconds  ·  Space: reveal the answer`, `P: पुढच्या संघाला ${settings.pass} सेकंद  ·  Space: उत्तर पाहा`))
   );
   card.append(box);
 }
 
 function renderPuzzle(card, slide) {
   const { puzzle, round } = slide;
-  if (isTimeUp()) return renderTimesUp(card);
+  if (isTimeUp() && !state.wrongNow) return renderTimesUp(card);
   card.append(el("h2", "question", puzzle.question || round.question), renderClue(puzzle));
+  if (state.wrongNow) card.append(el("p", "wrong-note", state.revealed ? "❌ चुकीचे उत्तर!" : "❌ चुकीचे उत्तर! पुढच्या संघाला संधी (P)"));
   if (state.hintShown && puzzle.hint) card.append(el("div", "hint", `💡 ${puzzle.hint}`));
   if (state.revealed) {
     const answer = el("div", puzzle.clueType === "quiz" ? "answer quiz-answer" : "answer");
@@ -1098,12 +1149,16 @@ function renderTitle(card, slide) {
   card.classList.add("title-card");
   card.append(el("div", "round-icon", slide.round.icon));
   if (heading) card.append(el("p", "round-sub", heading));
-  card.append(el("h2", "round-name", slide.round.title), el("p", "round-sub", slide.round.subtitle));
+  const action = slide.round === ACTION;
+  card.append(
+    el("h2", "round-name", action ? tr(ACTION.title, "चला, सुरू करूया!") : slide.round.title),
+    el("p", "round-sub", action ? tr(ACTION.subtitle, "शुभेच्छा!") : slide.round.subtitle)
+  );
   if (ROUNDS.includes(slide.round)) card.append(sectionTimeField(slide.round));
 }
 
 function sectionTimeField(round) {
-  const label = el("label", "section-time", "⏱️ Seconds per question");
+  const label = el("label", "section-time", tr("⏱️ Seconds per question", "⏱️ प्रत्येक प्रश्नासाठी सेकंद"));
   const input = el("input");
   Object.assign(input, { type: "number", min: 5, max: 600, value: settings.times[round.id] });
   input.addEventListener("input", () => {
@@ -1119,6 +1174,16 @@ function sectionTimeField(round) {
 function ruleLines() {
   const rounds = gameRounds(state.game);
   const quiz = state.game === "quiz";
+  if (quiz) {
+    return [
+      ["🎯", "आयोजक एक विभाग निवडून त्याचे सर्व प्रश्न विचारतील. संघ आळीपाळीने उत्तर देतील."],
+      ["⏱️", rounds.map((round) => `${round.icon} ${settings.times[round.id]}`).join("  ·  ") + " सेकंद."],
+      ["💡", `अडलात? एकदा सूचना घ्या आणि ${settings.hint} सेकंद जास्त मिळवा. पण गुण निम्मे होतील.`],
+      ["⏭️", `वेळ संपली? पुढच्या संघाला ${settings.pass} सेकंद मिळतील, ${settings.quizSteal} गुणांसाठी.`],
+      ["🧠", `पर्याय असलेले प्रश्न: ${settings.optionPoints} गुण. थेट उत्तराचे प्रश्न: ${settings.points} गुण.`],
+      ["📵", "फोन आणि गुगल नाही. आयोजकांचा निर्णय अंतिम."]
+    ];
+  }
   return [
     ["🎯", "The host picks a section and plays all its questions, then picks the next one. Teams take turns."],
     ["⏱️", rounds.map((round) => `${round.icon} ${settings.times[round.id]}s`).join("  ·  ") + " to answer."],
@@ -1139,13 +1204,13 @@ function renderRules(card) {
     item.append(el("span", "rule-icon", icon), el("span", "rule-text", text));
     list.append(item);
   }
-  card.append(el("h2", "round-name", `${RULES.icon} ${RULES.title}`), list);
+  card.append(el("h2", "round-name", `${RULES.icon} ${tr(RULES.title, "खेळाचे नियम")}`), list);
 }
 
 function sectionTile(round) {
   const played = state.show.played.has(round.id);
-  const hints = round.puzzles.some((puzzle) => puzzle.hint) ? `💡 Hint available (+${settings.hint}s)` : "No hints";
-  const count = played ? "✅ Played" : `${round.puzzles.length} questions`;
+  const hints = round.puzzles.some((puzzle) => puzzle.hint) ? tr(`💡 Hint available (+${settings.hint}s)`, `💡 सूचना उपलब्ध (+${settings.hint} से.)`) : "No hints";
+  const count = played ? tr("✅ Played", "✅ पूर्ण") : tr(`${round.puzzles.length} questions`, `${round.puzzles.length} प्रश्न`);
   const tile = roundTile(round, round.title, [["sub", hints], ["count", count]]);
   tile.disabled = played;
   tile.addEventListener("click", () => pickSection(round));
@@ -1156,21 +1221,21 @@ function renderSections(card) {
   card.classList.add("title-card");
   const grid = el("div", "rounds");
   gameRounds(state.game).forEach((round) => grid.append(sectionTile(round)));
-  const end = el("button", "big-btn", "🎉 End the show");
+  const end = el("button", "big-btn", tr("🎉 End the show", "🎉 खेळ संपवा"));
   end.addEventListener("click", endShow);
-  const other = el("button", "ctrl", `🔁 Switch to ${GAMES[state.game === "quiz" ? "pic" : "quiz"].title}`);
+  const other = el("button", "ctrl", tr("🔁 Switch to Quiz", "🔁 बॉलिवूड पिक्शनरी खेळा"));
   other.addEventListener("click", goHome);
   const actions = el("div", "home-actions");
   actions.append(other, end);
-  card.append(el("h2", "round-name", `${SECTIONS.icon} ${SECTIONS.title}`), grid, actions);
+  card.append(el("h2", "round-name", `${SECTIONS.icon} ${tr(SECTIONS.title, "विभाग निवडा")}`), grid, actions);
 }
 
 function renderEnd(card, slide) {
   card.classList.add("title-card");
   card.append(
     el("div", "round-icon", "🎉"),
-    el("h2", "round-name", "Picture abhi baaki hai…"),
-    el("p", "round-sub", slide.round.endText || "That's the end of this round. Press Esc for more rounds.")
+    el("h2", "round-name", tr("Picture abhi baaki hai…", "खेळ संपला!")),
+    el("p", "round-sub", tr(slide.round.endText || "That's the end of this round. Press Esc for more rounds.", "खेळल्याबद्दल धन्यवाद!"))
   );
   if (slide.round === ACTION && inShow()) card.append(standings());
 }
@@ -1236,7 +1301,7 @@ function worth(slide, record) {
 
 function markCorrect() {
   const record = currentRecord();
-  if (!record) return;
+  if (!record || (state.wrongNow && !record.correct)) return;
   award("correct", worth(currentSlide(), record));
   if (record.correct && !state.revealed) {
     stopTimer();
@@ -1281,13 +1346,13 @@ function updateScoreButtons(slide) {
   const record = currentRecord();
   const correct = $("correct-btn");
   const bonus = $("bonus-btn");
-  correct.hidden = !record;
+  correct.hidden = !record || (state.wrongNow && !record.correct);
   bonus.hidden = !record || !hasBonus(slide);
   if (!record) return;
   const name = state.show.teams[record.correct ? record.correct.team : answeringTeam(record)];
   correct.textContent = record.correct
-    ? `↩ Undo ${name} +${record.correct.points}`
-    : `✅ ${name} correct +${worth(slide, record)} (C)`;
+    ? tr(`↩ Undo ${name} +${record.correct.points}`, `↩ ${name} +${record.correct.points} रद्द करा`)
+    : tr(`✅ ${name} correct +${worth(slide, record)} (C)`, `✅ ${name} बरोबर +${worth(slide, record)} (C)`);
   bonus.textContent = record.bonus ? "↩ Undo film bonus" : `🎬 Film bonus +${settings.bonus} (B)`;
 }
 
@@ -1365,15 +1430,21 @@ function closeSetup() {
 function updateChrome(slide) {
   const isPuzzle = slide.kind === "puzzle";
   document.documentElement.style.setProperty("--accent", slide.round.color);
-  $("crumb").textContent = slide.label || `${slide.round.icon} ${slide.round.title}`;
-  $("progress").textContent = isPuzzle ? slide.progressText || `Question ${slide.number} of ${slide.total}` : "";
+  const special = new Map([[RULES, "खेळाचे नियम"], [SECTIONS, "विभाग निवडा"], [ACTION, "चला, सुरू करूया!"]]);
+  const crumbTitle = isQuiz() && special.get(slide.round) || slide.round.title;
+  $("crumb").textContent = slide.label || `${slide.round.icon} ${crumbTitle}`;
+  $("prev-btn").lastChild.textContent = tr(" Prev", " मागे");
+  $("hint-btn").firstChild.textContent = tr("💡 Hint ", "💡 सूचना ");
+  $("reveal-btn").firstChild.textContent = tr("Reveal ", "उत्तर ");
+  $("next-btn").firstChild.textContent = tr("Next ", "पुढे ");
+  $("progress").textContent = isPuzzle ? slide.progressText || tr(`Question ${slide.number} of ${slide.total}`, `प्रश्न ${slide.number} / ${slide.total}`) : "";
   $("prev-btn").disabled = state.index === 0;
   $("next-btn").disabled = state.index === state.deck.length - 1 && !slide.section;
   const inMainTurn = Boolean(state.timer && state.timer.phase === "main" && !state.timer.expired);
   $("hint-btn").disabled = !isPuzzle || !slide.puzzle.hint || state.hintShown || state.revealed || !inMainTurn;
   $("reveal-btn").disabled = !isPuzzle || state.revealed;
   $("pass-btn").hidden = !isTimeUp() || state.timer.phase !== "main";
-  $("pass-btn-label").textContent = `⏭ Next team · ${settings.pass}s`;
+  $("pass-btn-label").textContent = tr(`⏭ Next team · ${settings.pass}s`, `⏭ पुढचा संघ · ${settings.pass} से.`);
   updateTimerDisplay();
   updateScoreButtons(slide);
   renderScores();
@@ -1424,6 +1495,7 @@ function passToNextTeam() {
   if (!isTimeUp() || state.timer.phase !== "main") return;
   const record = currentRecord();
   if (record) record.passed = true;
+  state.wrongNow = false;
   startTimer(settings.pass, "pass");
   renderSlide();
 }
