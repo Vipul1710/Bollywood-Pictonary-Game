@@ -338,7 +338,7 @@
     <div class="games" id="games"></div>
     <p class="keys-help">
       <kbd>Space</kbd> reveal · <kbd>C</kbd> correct · <kbd>H</kbd> hint · <kbd>P</kbd> pass to next team · <kbd>←</kbd> <kbd>→</kbd> move ·
-      <kbd>F</kbd> fullscreen · <kbd>Esc</kbd> home
+      <kbd>S</kbd> sections · <kbd>F</kbd> fullscreen · <kbd>Esc</kbd> home
     </p>
     <div class="test-panel" id="test-panel" hidden>
       <p class="test-title">Host test mode (press T to hide). Rounds play in order, not shuffled.</p>
@@ -377,6 +377,7 @@
       <span class="progress" id="progress"></span>
       <span>
         <button class="chip-btn" id="fullscreen-btn">⛶ Fullscreen (F)</button>
+        <button class="chip-btn" id="sections-btn" hidden>🗂️ Sections (S)</button>
         <button class="chip-btn" id="home-btn">⌂ Home (Esc)</button>
       </span>
     </div>
@@ -952,18 +953,40 @@ function boardIndex() {
 }
 
 /* Slides opened from the board replace whatever was played after it last time. */
-function openFromBoard(slides) {
+function openFromBoard(slides, start = 0) {
   const board = boardIndex();
   state.deck.splice(board + 1, Infinity, ...slides);
-  enterSlide(board + 1);
+  enterSlide(board + 1 + start);
 }
 
-/* Plays the whole section: its title card, then every question; Next on the last one returns to the board. */
+/* Index of the question to continue at: the furthest one seen, or the one after it once its answer has shown. */
+function resumePoint(round) {
+  return Math.min(state.show.progress.get(round.id) || 0, round.puzzles.length - 1);
+}
+
+function trackProgress(slide) {
+  if (!isScored(slide)) return;
+  const { order, progress } = state.show;
+  const reached = order.get(slide.section).indexOf(slide.puzzle) + (state.revealed ? 1 : 0);
+  progress.set(slide.section, Math.max(progress.get(slide.section) || 0, reached));
+}
+
+/* Back to the board mid-section. The section stays open to continue later, unless every answer has been shown. */
+function leaveSection() {
+  if (!inShow() || !currentSlide().section) return;
+  const { section, round } = currentSlide();
+  if (state.show.progress.get(section) >= round.puzzles.length) return finishSection();
+  enterSlide(boardIndex());
+}
+
+/* Plays the section: its title card, then every question; Next on the last one returns to the board.
+   When continuing, the title card sits after the questions already done, so Prev still reaches them. */
 function pickSection(round) {
   const { order, played } = state.show;
   if (played.has(round.id)) return;
   const puzzles = order.get(round.id);
-  const heading = `Section ${played.size + 1} of ${gameRounds(state.game).length}`;
+  const start = resumePoint(round);
+  const heading = start ? `Continue at question ${start + 1} of ${puzzles.length}` : `Section ${played.size + 1} of ${gameRounds(state.game).length}`;
   const slides = puzzles.map((puzzle, i) => ({
     kind: "puzzle",
     round,
@@ -971,7 +994,8 @@ function pickSection(round) {
     label: `${round.icon} ${round.title}`,
     progressText: `Question ${i + 1} of ${puzzles.length}`
   }));
-  openFromBoard([{ kind: "title", round, heading }, ...slides].map((slide) => ({ ...slide, section: round.id })));
+  slides.splice(start, 0, { kind: "title", round, heading });
+  openFromBoard(slides.map((slide) => ({ ...slide, section: round.id })), start);
 }
 
 function finishSection() {
@@ -1077,7 +1101,7 @@ function newShow() {
   state.match = state.match || { teams: settings.teams.slice(), scores: settings.teams.map(() => 0), turns: 0 };
   const { teams, scores } = state.match;
   const order = new Map(gameRounds(state.game).map((round) => [round.id, arrange(round.puzzles, teams.length)]));
-  state.show = { game: state.game, teams, deck: showDeck(), index: 0, order, played: new Set(), scores, records: new Map() };
+  state.show = { game: state.game, teams, deck: showDeck(), index: 0, order, played: new Set(), progress: new Map(), scores, records: new Map() };
   state.shows[state.game] = state.show;
   $("setup").hidden = true;
   startGame(state.show.deck, 0);
@@ -1379,7 +1403,7 @@ function eraTile(rounds) {
   rounds.forEach((round) => {
     const played = state.show.played.has(round.id);
     const button = el("button", "era-btn");
-    button.append(el("strong", "", round.era), el("span", "count", played ? "✅ Played" : `${round.puzzles.length} questions`));
+    button.append(el("strong", "", round.era), el("span", "count", sectionStatus(round)));
     button.disabled = played;
     button.addEventListener("click", () => pickSection(round));
     eras.append(button);
@@ -1388,11 +1412,16 @@ function eraTile(rounds) {
   return tile;
 }
 
+function sectionStatus(round) {
+  if (state.show.played.has(round.id)) return "✅ Played";
+  const start = resumePoint(round);
+  return start ? `▶ Continue at ${start + 1} of ${round.puzzles.length}` : `${round.puzzles.length} questions`;
+}
+
 function sectionTile(round) {
   const played = state.show.played.has(round.id);
   const hints = round.puzzles.some((puzzle) => puzzle.hint) ? `💡 Hint available (+${settings.hint}s)` : "No hints";
-  const count = played ? "✅ Played" : `${round.puzzles.length} questions`;
-  const tile = roundTile(round, round.title, [["sub", hints], ["count", count]]);
+  const tile = roundTile(round, round.title, [["sub", hints], ["count", sectionStatus(round)]]);
   tile.disabled = played;
   tile.addEventListener("click", () => pickSection(round));
   return tile;
@@ -1628,6 +1657,7 @@ function updateChrome(slide) {
   $("reveal-btn").disabled = !isPuzzle || state.revealed;
   $("pass-btn").hidden = !isTimeUp() || state.timer.phase !== "main";
   $("pass-btn-label").textContent = `⏭ Next team · ${settings.pass}s`;
+  $("sections-btn").hidden = !inShow() || !slide.section;
   updateTimerDisplay();
   updateScoreButtons(slide);
   renderScores();
@@ -1635,6 +1665,7 @@ function updateChrome(slide) {
 
 function renderSlide() {
   const slide = state.deck[state.index];
+  trackProgress(slide);
   const card = $("card");
   card.className = "card";
   card.replaceChildren();
@@ -1711,6 +1742,8 @@ const KEY_ACTIONS = {
   C: markCorrect,
   b: markBonus,
   B: markBonus,
+  s: leaveSection,
+  S: leaveSection,
   Escape: goHome
 };
 
@@ -1742,6 +1775,7 @@ $("next-btn").addEventListener("click", () => move(1));
 $("hint-btn").addEventListener("click", showHint);
 $("reveal-btn").addEventListener("click", reveal);
 $("pass-btn").addEventListener("click", passToNextTeam);
+$("sections-btn").addEventListener("click", leaveSection);
 $("home-btn").addEventListener("click", goHome);
 $("fullscreen-btn").addEventListener("click", toggleFullscreen);
 

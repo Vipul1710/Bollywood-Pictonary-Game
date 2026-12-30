@@ -19,6 +19,8 @@ Pick a game -> Setup (2 to 8 teams, seconds, points) -> Start game -> House Rule
 Ask the room which section to play (in Pictionary, 80s or 2000s & Beyond too), click it, and play
 all its questions. After the last one you return to the section page and it shows as Played.
 Pick the next. "End the show" finishes and shows the final scores.
+To leave a section midway, press S (or the Sections button) and pick another. Scores stay, and the
+section you left shows "Continue at ..." so you can finish it later.
 Teams and scores carry over from one game to the other.
 
 RULES (defaults - you can change the seconds and points in Setup)
@@ -45,7 +47,7 @@ Mistake: press C or B again to undo, or use - / + on the scoreboard (5 points a 
 
 KEYS
 Space reveal / next   C correct   B bonus   H hint   P pass (after time's up)
-Left/Right move   F fullscreen   Esc home (then Resume)
+Left/Right move   S back to sections   F fullscreen   Esc home (then Resume)
 
 GOOD TO KNOW
 "Restart questions" on the home screen gives a fresh shuffle and keeps the scores.
