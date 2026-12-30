@@ -5,7 +5,7 @@ Keep this file to yourself - it contains all the answers.
 
 GAMES (every question with its answer is in QUESTIONS.md and "All Questions (English).pdf")
 Bollywood Pictionary: Emoji -> Movie (15), Emoji -> Song (15), Name That Meme (20),
-Actor Combo: 80s (12), 90s (12), 2000s & Beyond (14).
+Actor Combo: 80s (25, includes the 70s), 90s (12), 2000s & Beyond (14).
 Quiz: Mythology (24), Religion (16), Sports (18), Politics (15), Bollywood (15).
 
 FLOW

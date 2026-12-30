@@ -1,6 +1,6 @@
 # Pictionary & Quiz Night: all questions
 
-176 questions plus 3 demo questions, with answers.
+189 questions plus 3 demo questions, with answers.
 To ask for a change, name the section and number, for example "Quiz: Sports, 8". The game shuffles the order.
 
 **Host only: this contains every answer.** The PDF version also shows the pictures.
@@ -10,7 +10,7 @@ To ask for a change, name the section and number, for example "Quiz: Sports, 8".
 | Pictionary: Emoji → Movie | 15 |
 | Pictionary: Emoji → Song | 15 |
 | Pictionary: Name That Meme | 20 |
-| Pictionary: Actor Combo: 80s | 12 |
+| Pictionary: Actor Combo: 80s | 25 |
 | Pictionary: Actor Combo: 90s | 12 |
 | Pictionary: Actor Combo: 2000s & Beyond | 14 |
 | Pictionary: Demo questions | 3 |
@@ -219,43 +219,95 @@ What is the dialogue in the meme below? Bonus: which film?
 
 Which is the one film all of them are in?
 
-1. **Rishi Kapoor + Tina Munim + Simi Garewal**  
+1. **Amitabh Bachchan + Jaya Bachchan + Pran**  
+   Answer: Zanjeer  
+   Hint: 1973 · The angry young man arrives; “Yaari Hai Imaan Mera”  
+   Note: Amitabh's breakthrough as Inspector Vijay.
+2. **Rajesh Khanna + Amitabh Bachchan + Rekha + Simi Garewal**  
+   Answer: Namak Haraam  
+   Hint: 1973 · Two friends, one a mill owner's son, and a workers' strike  
+   Note: Directed by Hrishikesh Mukherjee.
+3. **Amitabh Bachchan + Shashi Kapoor + Neetu Singh + Nirupa Roy**  
+   Answer: Deewaar  
+   Hint: 1975 · “Mere paas maa hai”  
+   Note: Written by Salim-Javed.
+4. **Dharmendra + Sharmila Tagore + Amitabh Bachchan + Jaya Bachchan**  
+   Answer: Chupke Chupke  
+   Hint: 1975 · A professor pretends to be a driver who speaks pure Hindi  
+   Note: Directed by Hrishikesh Mukherjee.
+5. **Amitabh Bachchan + Shashi Kapoor + Raakhee + Rishi Kapoor**  
+   Answer: Kabhi Kabhie  
+   Hint: 1976 · A poet and a love story across two generations  
+   Note: Directed by Yash Chopra.
+6. **Amitabh Bachchan + Vinod Khanna + Rishi Kapoor**  
+   Answer: Amar Akbar Anthony  
+   Hint: 1977 · Three brothers separated in childhood  
+   Note: Directed by Manmohan Desai.
+7. **Amitabh Bachchan + Shashi Kapoor + Sanjeev Kumar + Hema Malini**  
+   Answer: Trishul  
+   Hint: 1978 · A son sets out to ruin his builder father  
+   Note: Directed by Yash Chopra.
+8. **Amitabh Bachchan + Vinod Khanna + Raakhee + Rekha**  
+   Answer: Muqaddar Ka Sikandar  
+   Hint: 1978 · “Salaam-e-Ishq”  
+   Note: Directed by Prakash Mehra.
+9. **Rishi Kapoor + Tina Munim + Simi Garewal**  
    Answer: Karz  
    Hint: 1980 · A reincarnation revenge story, “Om Shanti Om”
-2. **Feroz Khan + Vinod Khanna + Zeenat Aman**  
+10. **Feroz Khan + Vinod Khanna + Zeenat Aman**  
    Answer: Qurbani  
    Hint: 1980 · “Laila O Laila”  
    Note: “Aap Jaisa Koi” is from this film too.
-3. **Amitabh Bachchan + Jaya Bachchan + Rekha**  
+11. **Amitabh Bachchan + Shatrughan Sinha + Zeenat Aman**  
+   Answer: Dostana  
+   Hint: 1980 · A policeman and a lawyer, best friends in love with the same woman  
+   Note: The title means ‘friendship’.
+12. **Amitabh Bachchan + Shashi Kapoor + Shatrughan Sinha + Sunil Dutt**  
+   Answer: Shaan  
+   Hint: 1980 · The bald villain Shakaal and his island  
+   Note: Directed by Ramesh Sippy.
+13. **Amitabh Bachchan + Jaya Bachchan + Rekha**  
    Answer: Silsila  
    Hint: 1981 · Yash Chopra romance, Holi song “Rang Barse”
-4. **Amitabh Bachchan + Shatrughan Sinha + Rishi Kapoor + Hema Malini**  
+14. **Amitabh Bachchan + Shatrughan Sinha + Rishi Kapoor + Hema Malini**  
    Answer: Naseeb  
    Hint: 1981 · Manmohan Desai film that starts with a winning lottery ticket  
    Note: The title means ‘destiny’.
-5. **Dilip Kumar + Amitabh Bachchan**  
+15. **Dilip Kumar + Manoj Kumar + Shashi Kapoor + Hema Malini**  
+   Answer: Kranti  
+   Hint: 1981 · Freedom fighters against the British; “Zindagi Ki Na Toote Ladi”  
+   Note: Directed by Manoj Kumar.
+16. **Dilip Kumar + Amitabh Bachchan**  
    Answer: Shakti  
    Hint: 1982 · A police officer father against his son
-6. **Amitabh Bachchan + Shashi Kapoor + Smita Patil + Parveen Babi**  
+17. **Amitabh Bachchan + Shashi Kapoor + Smita Patil + Parveen Babi**  
    Answer: Namak Halaal  
    Hint: 1982 · “Pag ghunghroo baandh”
-7. **Rishi Kapoor + Kamal Haasan + Dimple Kapadia**  
+18. **Dilip Kumar + Shammi Kapoor + Sanjay Dutt**  
+   Answer: Vidhaata  
+   Hint: 1982 · A grandfather, his grandson and revenge  
+   Note: Directed by Subhash Ghai.
+19. **Dilip Kumar + Anil Kapoor + Waheeda Rehman**  
+   Answer: Mashaal  
+   Hint: 1984 · An honest newspaper editor and a street tough  
+   Note: Directed by Yash Chopra.
+20. **Rishi Kapoor + Kamal Haasan + Dimple Kapadia**  
    Answer: Saagar  
    Hint: 1985 · A love triangle by the sea in Goa
-8. **Dilip Kumar + Nutan + Jackie Shroff**  
+21. **Dilip Kumar + Nutan + Jackie Shroff**  
    Answer: Karma  
    Hint: 1986 · A jailer trains three prisoners for a mission
-9. **Rishi Kapoor + Sridevi + Vinod Khanna**  
+22. **Rishi Kapoor + Sridevi + Vinod Khanna**  
    Answer: Chandni  
    Hint: 1989 · Yash Chopra love story, Sridevi in white
-10. **Salman Khan + Bhagyashree**  
+23. **Salman Khan + Bhagyashree**  
    Answer: Maine Pyar Kiya  
    Hint: 1989 · Prem, Suman and a pigeon
-11. **Anil Kapoor + Jackie Shroff + Madhuri Dixit + Dimple Kapadia**  
+24. **Anil Kapoor + Jackie Shroff + Madhuri Dixit + Dimple Kapadia**  
    Answer: Ram Lakhan  
    Hint: 1989 · Two brothers, one a police officer  
    Note: Directed by Subhash Ghai.
-12. **Naseeruddin Shah + Sunny Deol + Jackie Shroff + Madhuri Dixit**  
+25. **Naseeruddin Shah + Sunny Deol + Jackie Shroff + Madhuri Dixit**  
    Answer: Tridev  
    Hint: 1989 · Three heroes, and the song “Oye Oye”  
    Note: Directed by Rajiv Rai.
