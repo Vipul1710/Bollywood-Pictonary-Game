@@ -9,7 +9,7 @@ everything before 2000 (mostly 70s, 80s and 90s). Both parts share one time sett
                       80s   2000s & Beyond
 Emoji -> Movie        16    14
 Emoji -> Song         22    7
-Name That Meme        4     16
+Name That Meme        12    16
 Actor Combo           37    14
 Quiz: Mythology (24), Religion (16), Sports (18), Politics (15), Bollywood (15).
 

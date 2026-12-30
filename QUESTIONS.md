@@ -1,6 +1,6 @@
 # Pictionary & Quiz Night: all questions
 
-218 questions plus 3 demo questions, with answers.
+226 questions plus 3 demo questions, with answers.
 To ask for a change, name the section and number, for example "Quiz: Sports, 8". The game shuffles the order.
 
 **Host only: this contains every answer.** The PDF version also shows the pictures.
@@ -11,7 +11,7 @@ To ask for a change, name the section and number, for example "Quiz: Sports, 8".
 | Pictionary: Emoji → Movie · 2000s & Beyond | 14 |
 | Pictionary: Emoji → Song · 80s | 22 |
 | Pictionary: Emoji → Song · 2000s & Beyond | 7 |
-| Pictionary: Name That Meme · 80s | 4 |
+| Pictionary: Name That Meme · 80s | 12 |
 | Pictionary: Name That Meme · 2000s & Beyond | 16 |
 | Pictionary: Actor Combo · 80s | 37 |
 | Pictionary: Actor Combo · 2000s & Beyond | 14 |
@@ -294,6 +294,30 @@ What is the dialogue in the meme below? Bonus: which film?
 4. **Picture: Paresh Rawal as Teja**  
    Answer: “Teja main hoon, mark idhar hai!”  
    Note: Teja (Paresh Rawal) · Andaz Apna Apna (1994)
+5. **Picture: Gabbar Singh sitting on the rocks**  
+   Answer: “Kitne aadmi the?”  
+   Note: Gabbar Singh (Amjad Khan) · Sholay (1975)
+6. **Picture: Gabbar behind Thakur, whose arms are tied up**  
+   Answer: “Yeh haath mujhe de de, Thakur!”  
+   Note: Gabbar Singh (Amjad Khan) · Sholay (1975)
+7. **Picture: Amitabh Bachchan as a dock worker, badge 786**  
+   Answer: “Main aaj bhi phenke hue paise nahi uthata!”  
+   Note: Vijay (Amitabh Bachchan) · Deewaar (1975)
+8. **Picture: Two brothers talk at night beside a taxi**  
+   Answer: “Mere paas maa hai!”  
+   Note: Ravi (Shashi Kapoor) · Deewaar (1975)
+9. **Picture: Amrish Puri in a gold-braided uniform**  
+   Answer: “Mogambo khush hua!”  
+   Note: Mogambo (Amrish Puri) · Mr. India (1987)
+10. **Picture: Sunny Deol as an angry lawyer in court**  
+   Answer: “Tareekh pe tareekh, tareekh pe tareekh!”  
+   Note: Govind (Sunny Deol) · Damini (1993)
+11. **Picture: Shakti Kapoor with a curly moustache and a black cape**  
+   Answer: “Aankhen nikaal ke gotiyan khelta hoon main!”  
+   Note: Crime Master Gogo (Shakti Kapoor) · Andaz Apna Apna (1994)
+12. **Picture: A little boy in a green turban, close to tears**  
+   Answer: “Tussi ja rahe ho? Tussi na jao!”  
+   Note: The little Sikh boy (Parzaan Dastur) · Kuch Kuch Hota Hai (1998)
 
 ## Pictionary: Name That Meme · 2000s & Beyond
 
