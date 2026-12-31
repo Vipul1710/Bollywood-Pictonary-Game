@@ -17,8 +17,9 @@ FLOW
 Pick a game -> Setup (2 to 8 teams, seconds, points) -> Start game -> House Rules ->
 3 demo questions (Pictionary only, no points) -> Lights, Camera... Action! -> Pick a section.
 Ask the room which section to play (in Pictionary, 80s or 2000s & Beyond too), click it, and play
-all its questions. After the last one you return to the section page and it shows as Played.
-Pick the next. "End the show" finishes and shows the final scores.
+all its questions. After the last one the team totals appear. Click "Pick the next section" (or
+press Space) to return to the section page, where the finished one shows as Played.
+"End the show" finishes and shows the final scores.
 To leave a section midway, press S (or the Sections button) and pick another. Scores stay, and the
 section you left shows "Continue at ..." so you can finish it later.
 Teams and scores carry over from one game to the other.

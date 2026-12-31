@@ -288,6 +288,7 @@
   .team-score { font-size: 1.6rem; font-weight: 900; color: var(--marigold); min-width: 2ch; text-align: center; }
   .adjust { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #4b2f6e; color: var(--muted); }
   .standings { list-style: none; margin: 0; padding: 0; font-size: clamp(1.2rem, 2.6vw, 2rem); font-weight: 700; display: flex; flex-direction: column; gap: 8px; }
+  .standings.two-columns { display: grid; grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; gap: 8px 48px; }
   .card { min-height: 45vh; gap: 2vh; padding: 2.5vh 3vw; }
   .meme-img { max-height: 27vh; }
   .stage { gap: 1.5vh; }
@@ -979,7 +980,7 @@ function leaveSection() {
   enterSlide(boardIndex());
 }
 
-/* Plays the section: its title card, then every question; Next on the last one returns to the board.
+/* Plays the section: its title card, then every question; Next on the last one shows the team totals, then the board.
    When continuing, the title card sits after the questions already done, so Prev still reaches them. */
 function pickSection(round) {
   const { order, played } = state.show;
@@ -999,8 +1000,9 @@ function pickSection(round) {
 }
 
 function finishSection() {
-  state.show.played.add(currentSlide().section);
-  enterSlide(boardIndex());
+  const { section, round } = currentSlide();
+  state.show.played.add(section);
+  openFromBoard([{ kind: "totals", round }]);
 }
 
 function endShow() {
@@ -1453,10 +1455,27 @@ function renderEnd(card, slide) {
   if (slide.round === ACTION && inShow()) card.append(standings());
 }
 
+/* Team totals after a finished section, on the way back to the board. */
+function renderTotals(card, slide) {
+  card.classList.add("title-card");
+  const left = gameRounds(state.game).length - state.show.played.size;
+  const next = el("button", "big-btn", left ? "🗂️ Pick the next section" : "🗂️ Back to sections");
+  next.addEventListener("click", () => move(1));
+  const actions = el("div", "home-actions");
+  actions.append(next);
+  card.append(
+    el("h2", "round-name", "🏆 Team totals"),
+    el("p", "round-sub", `${slide.round.icon} ${slide.round.title} is done. ${left ? `Sections left: ${left}` : "All sections played!"}`),
+    standings(),
+    actions
+  );
+}
+
 function standings() {
   const { scores } = state.show;
   const best = Math.max(...scores);
-  const list = el("ol", "standings");
+  const list = el("ol", scores.length > 4 ? "standings two-columns" : "standings");
+  list.style.setProperty("--rows", Math.ceil(scores.length / 2));
   state.show.teams
     .map((name, i) => ({ name, score: scores[i] }))
     .sort((a, b) => b.score - a.score)
@@ -1651,7 +1670,7 @@ function updateChrome(slide) {
   $("next-btn").firstChild.textContent = "Next ";
   $("progress").textContent = isPuzzle ? slide.progressText || `Question ${slide.number} of ${slide.total}` : "";
   $("prev-btn").disabled = state.index === 0;
-  $("next-btn").disabled = state.index === state.deck.length - 1 && !slide.section;
+  $("next-btn").disabled = state.index === state.deck.length - 1 && !slide.section && slide.kind !== "totals";
   const inMainTurn = Boolean(state.timer && state.timer.phase === "main" && !state.timer.expired);
   $("hint-btn").disabled = !isPuzzle || !slide.puzzle.hint || state.hintShown || state.revealed || !inMainTurn;
   $("reveal-btn").disabled = !isPuzzle || state.revealed;
@@ -1673,6 +1692,7 @@ function renderSlide() {
   else if (slide.kind === "title") renderTitle(card, slide);
   else if (slide.kind === "rules") renderRules(card);
   else if (slide.kind === "sections") renderSections(card);
+  else if (slide.kind === "totals") renderTotals(card, slide);
   else renderEnd(card, slide);
   updateChrome(slide);
   fitEmojiClue();
@@ -1690,6 +1710,7 @@ function fitEmojiClue() {
 }
 
 function move(step) {
+  if (step > 0 && currentSlide().kind === "totals") return enterSlide(boardIndex());
   const next = state.index + step;
   if (next === state.deck.length && currentSlide().section) return finishSection();
   if (next < 0 || next >= state.deck.length) return;
